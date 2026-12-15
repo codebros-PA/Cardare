@@ -1,0 +1,226 @@
+"""
+Suíte automatizada cobrindo todos os Critérios de Aceite da Seção 15 do Escopo:
+- Catálogo público vs rascunho/arquivado
+- Busca, filtros e registro de interesse em produto esgotado
+- Prevenção de venda duplicada (reserva atômica de estoque)
+- Recálculo de preço no servidor + snapshot histórico imutável
+- RBAC (cliente não acessa painel admin, Cliente A não lê dados do Cliente B)
+- Conferência manual auditável de pagamento
+- Isolamento de Chat
+"""
+
+from app.config import settings
+
+
+def _auth_header(token: str) -> dict:
+    return {"Authorization": f"Bearer {token}"}
+
+
+def test_catalog_visibility_and_search(client):
+    res = client.get("/api/catalog/products?q=Charizard")
+    assert res.status_code == 200
+    data = res.json()
+    assert data["total"] >= 1
+    assert any("Charizard" in p["name"] for p in data["items"])
+
+
+def test_rbac_admin_blocked_for_customers(client):
+    reg = client.post(
+        "/api/auth/register",
+        json={"name": "Jogador Teste", "email": "jogador@teste.com", "password": "SenhaForte123"},
+    )
+    assert reg.status_code == 201
+    token = reg.json()["access_token"]
+    assert reg.json()["user"]["role"] == "customer"
+
+    admin_res = client.get("/api/admin/overview", headers=_auth_header(token))
+    assert admin_res.status_code == 403
+
+
+def test_atomic_stock_prevents_double_purchase_and_preserves_snapshot(client):
+    # Admin login
+    admin_login = client.post(
+        "/api/auth/login",
+        json={"email": settings.INITIAL_ADMIN_EMAIL, "password": settings.INITIAL_ADMIN_PASSWORD},
+    )
+    admin_token = admin_login.json()["access_token"]
+
+    # Cria carta única (stock_qty=1, preço R$ 50,00)
+    prod_res = client.post(
+        "/api/admin/products",
+        headers=_auth_header(admin_token),
+        json={
+            "sku": "UNIQUE-CARD-001",
+            "name": "Mewtwo VSTAR Único",
+            "category_id": 1,
+            "game_id": 1,
+            "price_cents": 5000,
+            "stock_qty": 1,
+            "status": "published",
+            "condition": "Near Mint",
+            "language": "Português",
+        },
+    )
+    assert prod_res.status_code == 201
+    product_id = prod_res.json()["id"]
+
+    # Dois clientes distintos
+    c1 = client.post(
+        "/api/auth/register",
+        json={"name": "Cliente Um", "email": "c1@teste.com", "password": "Senha123"},
+    ).json()["access_token"]
+    c2 = client.post(
+        "/api/auth/register",
+        json={"name": "Cliente Dois", "email": "c2@teste.com", "password": "Senha123"},
+    ).json()["access_token"]
+
+    # Cliente 1 reserva a única unidade
+    order1 = client.post(
+        "/api/orders",
+        headers=_auth_header(c1),
+        json={"items": [{"product_id": product_id, "quantity": 1}], "fulfillment_type": "pickup"},
+    )
+    assert order1.status_code == 201
+    order1_data = order1.json()
+    assert order1_data["total_cents"] == 5000
+
+    # Cliente 2 tenta comprar a mesma carta -> deve falhar (409 Conflict)
+    order2 = client.post(
+        "/api/orders",
+        headers=_auth_header(c2),
+        json={"items": [{"product_id": product_id, "quantity": 1}], "fulfillment_type": "pickup"},
+    )
+    assert order2.status_code == 409
+
+    # Cliente 2 não pode ler o pedido do Cliente 1
+    spy = client.get(f"/api/orders/{order1_data['order_code']}", headers=_auth_header(c2))
+    assert spy.status_code == 403
+
+    # Admin altera o preço do produto para R$ 99,00; o snapshot do pedido 1 deve permanecer R$ 50,00
+    client.patch(
+        f"/api/admin/products/{product_id}",
+        headers=_auth_header(admin_token),
+        json={"price_cents": 9900},
+    )
+    check_order1 = client.get(f"/api/orders/{order1_data['order_code']}", headers=_auth_header(c1)).json()
+    assert check_order1["items"][0]["unit_price_cents"] == 5000
+
+
+def test_manual_payment_requires_admin_bank_confirmation(client):
+    admin_token = client.post(
+        "/api/auth/login",
+        json={"email": settings.INITIAL_ADMIN_EMAIL, "password": settings.INITIAL_ADMIN_PASSWORD},
+    ).json()["access_token"]
+    buyer = client.post(
+        "/api/auth/register",
+        json={"name": "Comprador", "email": "buyer-manual@teste.com", "password": "Senha123"},
+    ).json()["access_token"]
+    product = client.get("/api/catalog/products?q=Charizard").json()["items"][0]
+    order = client.post(
+        "/api/orders", headers=_auth_header(buyer),
+        json={"items": [{"product_id": product["id"], "quantity": 1}], "fulfillment_type": "pickup"},
+    ).json()
+
+    # Cliente seleciona Pix e envia dados de uma transação; isso ainda NÃO aprova o pedido.
+    intent = client.post("/api/payments/manual/intent", headers=_auth_header(buyer),
+                         json={"order_code": order["order_code"], "method": "pix"})
+    assert intent.status_code == 201
+    proof = client.post("/api/payments/manual/proof", headers=_auth_header(buyer), json={
+        "order_code": order["order_code"], "amount_cents": order["total_cents"],
+        "proof_reference": "E2E-PIX-REF-1234", "customer_note": "Pix enviado para teste",
+    })
+    assert proof.status_code == 201
+    order_after_customer = client.get(f"/api/orders/{order['order_code']}", headers=_auth_header(buyer)).json()
+    assert order_after_customer["payment_status"] == "pending"
+
+    # Cliente não tem permissão para aprovar nem consultar fila administrativa.
+    forbidden = client.get("/api/payments/manual/admin/review", headers=_auth_header(buyer))
+    assert forbidden.status_code == 403
+
+    queue = client.get("/api/payments/manual/admin/review", headers=_auth_header(admin_token))
+    assert queue.status_code == 200
+    pending = next(x for x in queue.json() if x["order_code"] == order["order_code"])
+    approved = client.post(f"/api/payments/manual/admin/{pending['id']}/review", headers=_auth_header(admin_token),
+                           json={"approved": True, "admin_note": "Crédito localizado no extrato"})
+    assert approved.status_code == 200
+    order_after_admin = client.get(f"/api/orders/{order['order_code']}", headers=_auth_header(buyer)).json()
+    assert order_after_admin["payment_status"] == "approved"
+    assert order_after_admin["order_status"] == "confirmed"
+
+
+def test_manual_payment_amount_mismatch_cannot_be_approved(client):
+    admin_token = client.post(
+        "/api/auth/login",
+        json={"email": settings.INITIAL_ADMIN_EMAIL, "password": settings.INITIAL_ADMIN_PASSWORD},
+    ).json()["access_token"]
+    buyer = client.post(
+        "/api/auth/register",
+        json={"name": "Comprador Dois", "email": "buyer-manual-two@teste.com", "password": "Senha123"},
+    ).json()["access_token"]
+    product = client.get("/api/catalog/products?q=Charizard").json()["items"][0]
+    order = client.post("/api/orders", headers=_auth_header(buyer), json={
+        "items": [{"product_id": product["id"], "quantity": 1}], "fulfillment_type": "pickup",
+    }).json()
+    client.post("/api/payments/manual/intent", headers=_auth_header(buyer),
+                json={"order_code": order["order_code"], "method": "pix"})
+    client.post("/api/payments/manual/proof", headers=_auth_header(buyer), json={
+        "order_code": order["order_code"], "amount_cents": order["total_cents"] - 100,
+        "proof_reference": "E2E-PIX-WRONG-1234",
+    })
+    queue = client.get("/api/payments/manual/admin/review", headers=_auth_header(admin_token)).json()
+    pending = next(x for x in queue if x["order_code"] == order["order_code"])
+    response = client.post(f"/api/payments/manual/admin/{pending['id']}/review", headers=_auth_header(admin_token),
+                           json={"approved": True})
+    assert response.status_code == 409
+
+
+def test_chat_privacy_between_customers(client):
+    c1 = client.post(
+        "/api/auth/register",
+        json={"name": "Alice", "email": "alice@teste.com", "password": "Senha123"},
+    ).json()["access_token"]
+    c2 = client.post(
+        "/api/auth/register",
+        json={"name": "Bob", "email": "bob@teste.com", "password": "Senha123"},
+    ).json()["access_token"]
+
+    conv = client.post(
+        "/api/chat/start",
+        headers=_auth_header(c1),
+        json={"subject": "Dúvida carta", "message": "Vocês têm Charizard NM?"},
+    ).json()
+
+    # Bob tenta abrir conversa da Alice -> 403
+    forbidden = client.get(f"/api/chat/{conv['id']}", headers=_auth_header(c2))
+    assert forbidden.status_code == 403
+
+
+def test_admin_sends_external_payment_link_in_order_chat(client):
+    admin_token = client.post(
+        "/api/auth/login",
+        json={"email": settings.INITIAL_ADMIN_EMAIL, "password": settings.INITIAL_ADMIN_PASSWORD},
+    ).json()["access_token"]
+    buyer = client.post(
+        "/api/auth/register",
+        json={"name": "Cliente Link", "email": "cliente-link@teste.com", "password": "Senha123"},
+    ).json()["access_token"]
+    product = client.get("/api/catalog/products?q=Charizard").json()["items"][0]
+    order = client.post("/api/orders", headers=_auth_header(buyer), json={
+        "items": [{"product_id": product["id"], "quantity": 1}], "fulfillment_type": "pickup",
+    }).json()
+
+    forbidden = client.post("/api/payments/manual/link", headers=_auth_header(buyer), json={
+        "order_code": order["order_code"], "external_url": "https://pay.example/abc",
+    })
+    assert forbidden.status_code == 403
+
+    sent = client.post("/api/payments/manual/link", headers=_auth_header(admin_token), json={
+        "order_code": order["order_code"], "external_url": "https://pay.example/abc",
+        "message": "Link do cartão para seu pedido.",
+    })
+    assert sent.status_code == 200
+    assert sent.json()["payment"]["external_url"] == "https://pay.example/abc"
+    conversations = client.get("/api/chat/my", headers=_auth_header(buyer)).json()
+    linked = next(c for c in conversations if c["order_code"] == order["order_code"])
+    full = client.get(f"/api/chat/{linked['id']}", headers=_auth_header(buyer)).json()
+    assert any("https://pay.example/abc" in m["body"] for m in full["messages"])

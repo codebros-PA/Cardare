@@ -1,0 +1,18 @@
+services:
+  cardare-tcg-shop:
+    build: .
+    container_name: cardare-tcg-shop
+    ports:
+      - "8000:8000"
+    environment:
+      - ENVIRONMENT=production
+      - DATABASE_URL=sqlite:///./data/cardare_tcg.db
+      - JWT_SECRET_KEY=${JWT_SECRET_KEY:-altere-esta-chave-em-producao-cardare-2026}
+      - FRONTEND_URL=${FRONTEND_URL:-http://localhost:8000}
+      - BACKEND_PUBLIC_URL=${BACKEND_PUBLIC_URL:-http://localhost:8000}
+    volumes:
+      - cardare_data:/app/backend/data
+    restart: unless-stopped
+
+volumes:
+  cardare_data:

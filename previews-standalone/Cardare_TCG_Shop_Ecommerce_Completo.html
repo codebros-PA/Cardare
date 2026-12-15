@@ -1,0 +1,4326 @@
+<!doctype html>
+<html lang="pt-BR" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f1e52b">
+<title>Cardare TCG Shop — Jogos e Colecionáveis</title>
+<meta name="description" content="Cardare TCG Shop — Um lugar para jogar, encontrar outros jogadores, abrir seus packs e aumentar sua coleção! Valparaíso de Goiás - GO.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;0,9..40,800;1,9..40,400&family=Manrope:wght@500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root {
+  color-scheme: light;
+  --brand: #f1e52b;
+  --brand-hover: #e5d81b;
+  --brand-soft: #fff8a8;
+  --purple: #5138ad;
+  --purple-dark: #3b2688;
+  --purple-2: #765dd0;
+  --purple-3: #e9e3ff;
+  --bg: #f7f6f1;
+  --surface: #fffefa;
+  --surface-2: #f1eff8;
+  --surface-3: #e6e1f5;
+  --ink: #211b38;
+  --muted: #686182;
+  --line: #e4dfd1;
+  --success: #1b8756;
+  --success-bg: #dcf5e8;
+  --warning: #b3720d;
+  --warning-bg: #fff2d6;
+  --danger: #c83e4d;
+  --danger-bg: #fde7ea;
+  --info: #4b38a6;
+  --info-bg: #ebe6ff;
+  --shadow: 0 18px 42px rgba(35, 25, 78, .10);
+  --shadow-sm: 0 6px 18px rgba(35, 25, 78, .07);
+  --radius: 22px;
+  --radius-sm: 15px;
+  --max: 1240px;
+}
+
+html[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #151322;
+  --surface: #201d31;
+  --surface-2: #29253d;
+  --surface-3: #36304e;
+  --ink: #f6f3ff;
+  --muted: #b6afd0;
+  --line: #38324e;
+  --purple: #7a61d9;
+  --purple-dark: #6349c4;
+  --purple-2: #b4a3ff;
+  --purple-3: #312a4b;
+  --success: #45c78b;
+  --success-bg: rgba(35, 132, 91, .22);
+  --warning: #f5b94c;
+  --warning-bg: rgba(183, 121, 31, .22);
+  --danger: #ff7b89;
+  --danger-bg: rgba(195, 77, 93, .22);
+  --info: #b4a3ff;
+  --info-bg: rgba(118, 93, 208, .22);
+  --shadow: 0 20px 48px rgba(0, 0, 0, .35);
+  --shadow-sm: 0 8px 22px rgba(0, 0, 0, .24);
+}
+
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: "DM Sans", system-ui, -apple-system, sans-serif;
+  line-height: 1.45;
+  overflow-x: hidden;
+  transition: background .2s ease, color .2s ease;
+}
+
+button, input, select, textarea { font: inherit; }
+button { cursor: pointer; touch-action: manipulation; }
+a { color: inherit; text-decoration: none; }
+img, svg { max-width: 100%; display: block; }
+
+button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible {
+  outline: 3px solid var(--purple-2);
+  outline-offset: 2px;
+}
+
+.wrap { width: min(var(--max), calc(100% - 36px)); margin-inline: auto; }
+.muted { color: var(--muted); }
+.eyebrow {
+  font-size: 11px;
+  letter-spacing: .15em;
+  text-transform: uppercase;
+  font-weight: 900;
+  color: var(--purple-2);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* Botões grandes, chamativos e acessíveis (min-height 48px) */
+.btn {
+  border: 0;
+  border-radius: 16px;
+  min-height: 48px;
+  padding: 12px 20px;
+  font-weight: 800;
+  font-size: 14px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  transition: transform .16s ease, box-shadow .16s ease, background .16s ease, opacity .16s ease;
+  text-align: center;
+}
+.btn:active { transform: scale(.98); }
+.btn:disabled { opacity: .55; cursor: not-allowed; transform: none !important; }
+
+.btn-primary {
+  background: linear-gradient(135deg, var(--purple), var(--purple-dark));
+  color: #fff;
+  box-shadow: 0 10px 24px rgba(81, 56, 173, .28);
+}
+.btn-primary:hover:not(:disabled) {
+  transform: translateY(-2px);
+  box-shadow: 0 14px 28px rgba(81, 56, 173, .36);
+}
+
+.btn-brand {
+  background: linear-gradient(135deg, var(--brand), #ffe01b);
+  color: #2b1d6b;
+  box-shadow: 0 10px 24px rgba(241, 229, 43, .34);
+  font-weight: 900;
+}
+.btn-brand:hover:not(:disabled) {
+  transform: translateY(-2px);
+  box-shadow: 0 14px 28px rgba(241, 229, 43, .45);
+}
+
+.btn-ghost {
+  background: var(--surface-2);
+  color: var(--purple-2);
+  border: 1px solid var(--line);
+}
+.btn-ghost:hover:not(:disabled) {
+  border-color: var(--purple-2);
+  background: var(--purple-3);
+}
+
+.btn-outline {
+  background: transparent;
+  color: var(--ink);
+  border: 2px solid var(--line);
+}
+.btn-outline:hover:not(:disabled) {
+  border-color: var(--purple-2);
+  color: var(--purple-2);
+}
+
+.btn-danger {
+  background: var(--danger-bg);
+  color: var(--danger);
+}
+
+.btn-whatsapp {
+  background: #1ea853;
+  color: #fff;
+  box-shadow: 0 10px 22px rgba(30, 168, 83, .26);
+}
+.btn-whatsapp:hover { background: #189347; transform: translateY(-2px); }
+
+.btn-sm { min-height: 44px; padding: 9px 14px; font-size: 13px; border-radius: 13px; }
+.btn-block { width: 100%; }
+
+.icon-btn {
+  min-width: 48px;
+  min-height: 48px;
+  border-radius: 15px;
+  border: 1.5px solid var(--line);
+  background: var(--surface);
+  color: var(--ink);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 0 12px;
+  position: relative;
+  font-weight: 800;
+  font-size: 13px;
+}
+.icon-btn:hover { border-color: var(--purple-2); color: var(--purple-2); }
+
+/* Barra superior institucional */
+.topline {
+  background: #3b2688;
+  color: #fff;
+  min-height: 34px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 6px 14px;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: .06em;
+}
+.topline b { color: var(--brand); margin-inline: 6px; }
+
+/* Cabeçalho */
+.site-header {
+  position: sticky;
+  top: 0;
+  z-index: 45;
+  background: color-mix(in srgb, var(--surface) 94%, transparent);
+  backdrop-filter: blur(18px);
+  border-bottom: 1px solid var(--line);
+}
+.header-inner {
+  min-height: 76px;
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+.brand-symbol {
+  width: 48px;
+  height: 48px;
+  border-radius: 16px;
+  background: var(--brand);
+  box-shadow: inset 0 0 0 2.5px #5138ad, 0 6px 14px rgba(81, 56, 173, .16);
+  display: grid;
+  place-items: center;
+  flex: none;
+}
+.brand-symbol svg { width: 38px; height: 38px; }
+.brand-word {
+  font: 900 18px/1 Manrope, sans-serif;
+  letter-spacing: -.05em;
+  color: var(--purple);
+  display: block;
+}
+html[data-theme="dark"] .brand-word { color: var(--brand); }
+.brand-sub {
+  font-size: 9px;
+  letter-spacing: .13em;
+  font-weight: 900;
+  color: var(--muted);
+  display: block;
+  margin-top: 4px;
+}
+
+.desktop-nav {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 1;
+  margin-left: 10px;
+}
+.desktop-nav button {
+  border: 0;
+  background: transparent;
+  min-height: 44px;
+  padding: 8px 14px;
+  border-radius: 12px;
+  font-size: 14px;
+  font-weight: 800;
+  color: var(--muted);
+  position: relative;
+}
+.desktop-nav button:hover, .desktop-nav button.active {
+  color: var(--purple-2);
+  background: var(--purple-3);
+}
+
+.header-tools {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin-left: auto;
+}
+.search-desktop {
+  height: 48px;
+  width: 240px;
+  border: 1.5px solid var(--line);
+  border-radius: 15px;
+  background: var(--bg);
+  display: flex;
+  align-items: center;
+  padding: 0 14px;
+  gap: 8px;
+}
+.search-desktop:focus-within { border-color: var(--purple-2); background: var(--surface); }
+.search-desktop input {
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: var(--ink);
+  width: 100%;
+  font-size: 13px;
+}
+
+.badge-dot {
+  position: absolute;
+  right: -5px;
+  top: -5px;
+  min-width: 21px;
+  height: 21px;
+  padding: 0 5px;
+  border-radius: 99px;
+  background: var(--brand);
+  color: #2b1d6b;
+  font-size: 11px;
+  font-weight: 900;
+  display: grid;
+  place-items: center;
+  border: 2px solid var(--surface);
+  box-shadow: 0 3px 8px rgba(0,0,0,.15);
+}
+
+/* Barra de busca mobile ampla logo abaixo do cabeçalho */
+.mobile-search-strip {
+  display: none;
+  padding: 10px 0 12px;
+  border-top: 1px solid var(--line);
+}
+.mobile-search-box {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--bg);
+  border: 1.5px solid var(--line);
+  border-radius: 16px;
+  height: 48px;
+  padding: 0 12px;
+}
+.mobile-search-box:focus-within { border-color: var(--purple-2); background: var(--surface); }
+.mobile-search-box input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: var(--ink);
+  font-size: 14px;
+}
+.mobile-search-clear {
+  border: 0;
+  background: var(--surface-2);
+  color: var(--muted);
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  font-weight: 900;
+  display: none;
+  place-items: center;
+}
+
+main { min-height: 70vh; }
+.view { display: none; }
+.view.active { display: block; animation: fadeIn .22s ease; }
+@keyframes fadeIn { from { opacity: .4; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+
+/* HERO STOREFRONT */
+.hero {
+  margin: 22px auto 16px;
+  border-radius: 30px;
+  overflow: hidden;
+  position: relative;
+  display: grid;
+  grid-template-columns: 1.12fr .88fr;
+  background: linear-gradient(135deg, #f5ea32 0%, #f1e52b 62%, #ffe94d 100%);
+  box-shadow: 0 20px 50px rgba(81, 56, 173, .14);
+  isolation: isolate;
+}
+.hero::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  width: 520px;
+  height: 520px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, .36);
+  right: 5%;
+  top: -15%;
+}
+.hero::after {
+  content: "CARDARE";
+  position: absolute;
+  z-index: -1;
+  right: 2%;
+  bottom: -28px;
+  font: 900 clamp(76px, 13vw, 165px)/1 Manrope, sans-serif;
+  letter-spacing: -.08em;
+  color: rgba(81, 56, 173, .08);
+  pointer-events: none;
+}
+.hero-copy {
+  padding: 52px 24px 48px 54px;
+  align-self: center;
+  position: relative;
+  z-index: 2;
+}
+.hero-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: #fff9c2;
+  border: 1.5px solid rgba(81, 56, 173, .22);
+  color: #3f2b93;
+  padding: 8px 14px;
+  border-radius: 99px;
+  font-size: 11px;
+  font-weight: 900;
+  letter-spacing: .07em;
+  text-transform: uppercase;
+}
+.hero h1 {
+  font: 900 clamp(36px, 4.8vw, 62px)/1.02 Manrope, sans-serif;
+  letter-spacing: -.06em;
+  color: #362285;
+  margin: 18px 0 14px;
+  max-width: 560px;
+}
+.hero-copy p {
+  max-width: 470px;
+  color: #463a78;
+  font-size: 15px;
+  line-height: 1.65;
+  margin: 0 0 26px;
+  font-weight: 500;
+}
+.hero-ctas {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.hero-ctas .btn-primary {
+  background: #3d2891;
+  font-size: 15px;
+  padding: 14px 24px;
+  min-height: 52px;
+}
+.hero-ctas .btn-hero-sec {
+  background: rgba(255, 255, 255, .65);
+  color: #3d2891;
+  border: 2px solid #5138ad;
+  min-height: 52px;
+  padding: 14px 22px;
+  font-size: 15px;
+}
+.hero-trust {
+  display: flex;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-top: 24px;
+  color: #4b3e82;
+  font-size: 12px;
+  font-weight: 800;
+}
+.hero-trust span { display: inline-flex; align-items: center; gap: 6px; }
+
+.hero-art {
+  position: relative;
+  min-height: 390px;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+}
+.mascot-hero {
+  width: 255px;
+  height: 255px;
+  position: relative;
+  z-index: 4;
+  filter: drop-shadow(0 24px 18px rgba(45, 28, 109, .24));
+  transform: rotate(-5deg);
+}
+.orb { position: absolute; border-radius: 50%; background: rgba(255, 255, 255, .48); }
+.orb.one { width: 255px; height: 255px; right: 14%; top: 15%; }
+.orb.two { width: 78px; height: 78px; left: 10%; bottom: 14%; background: #fff9b0; }
+.float-card {
+  position: absolute;
+  z-index: 5;
+  width: 124px;
+  height: 172px;
+  border-radius: 16px;
+  padding: 8px;
+  background: #fff;
+  border: 5px solid #d8d0ff;
+  box-shadow: 0 20px 38px rgba(40, 26, 98, .25);
+  transform: rotate(11deg);
+  right: 11%;
+  bottom: 11%;
+}
+.float-card .card-art {
+  height: 100%;
+  border-radius: 10px;
+  background: radial-gradient(circle at 50% 38%, #f8ea62 0 11%, transparent 12%), linear-gradient(140deg, #4d38a5, #8f74e8 65%, #ffe75e);
+  display: grid;
+  place-items: center;
+  color: #fff;
+  font-size: 38px;
+}
+.hero-star { position: absolute; color: #fff; font-size: 34px; text-shadow: 0 4px 12px rgba(81, 56, 173, .2); }
+.hero-star.a { top: 14%; left: 16%; }
+.hero-star.b { right: 10%; top: 15%; font-size: 24px; }
+.hero-star.c { bottom: 18%; left: 15%; font-size: 22px; }
+
+/* Benefícios */
+.benefits {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px;
+  padding: 12px 0;
+}
+.benefit {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 15px 16px;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: var(--surface);
+  box-shadow: var(--shadow-sm);
+}
+.benefit-icon {
+  height: 44px;
+  width: 44px;
+  border-radius: 14px;
+  display: grid;
+  place-items: center;
+  background: var(--purple-3);
+  color: var(--purple-2);
+  font-size: 20px;
+  flex: none;
+}
+.benefit strong { font-size: 13px; display: block; }
+.benefit small { display: block; font-size: 11px; color: var(--muted); margin-top: 2px; }
+
+/* Seções e Categorias */
+.section { padding: 32px 0; }
+.section-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 16px;
+  margin-bottom: 20px;
+  flex-wrap: wrap;
+}
+.section-head h2 {
+  font: 900 clamp(24px, 3vw, 34px)/1.08 Manrope, sans-serif;
+  letter-spacing: -.05em;
+  margin: 6px 0 0;
+}
+.section-head p { font-size: 14px; color: var(--muted); margin: 6px 0 0; }
+
+.category-grid {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 12px;
+}
+.category-tile {
+  border: 1.5px solid var(--line);
+  background: var(--surface);
+  border-radius: 20px;
+  padding: 16px 14px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+  text-align: left;
+  min-height: 112px;
+  transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease;
+}
+.category-tile:hover {
+  transform: translateY(-4px);
+  box-shadow: var(--shadow-sm);
+  border-color: var(--purple-2);
+}
+.category-icon {
+  width: 46px;
+  height: 46px;
+  border-radius: 15px;
+  background: var(--purple-3);
+  display: grid;
+  place-items: center;
+  font-size: 22px;
+}
+.category-tile strong { display: block; font-size: 13px; font-weight: 800; }
+.category-tile small { display: block; font-size: 11px; color: var(--muted); }
+
+/* Grade de Produtos e Cards Chamativos */
+.product-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+}
+.product-card {
+  background: var(--surface);
+  border: 1.5px solid var(--line);
+  border-radius: 22px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  transition: transform .2s ease, border-color .2s ease, box-shadow .2s ease;
+  position: relative;
+}
+.product-card:hover {
+  transform: translateY(-5px);
+  box-shadow: var(--shadow);
+  border-color: var(--purple-2);
+}
+.product-visual {
+  height: 205px;
+  position: relative;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  background: var(--product-bg, linear-gradient(140deg, #f4efff, #fff6a7));
+  padding: 14px;
+}
+.product-visual::before {
+  content: "";
+  position: absolute;
+  width: 180px;
+  height: 180px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, .42);
+  right: -45px;
+  top: -55px;
+}
+.product-cover-btn {
+  border: 0;
+  background: transparent;
+  padding: 0;
+  position: relative;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+}
+.product-cover {
+  height: 156px;
+  width: 116px;
+  border-radius: 13px;
+  position: relative;
+  border: 4px solid #fff;
+  box-shadow: 0 14px 28px rgba(34, 23, 87, .24);
+  display: grid;
+  place-items: center;
+  color: #fff;
+  font-size: 38px;
+  background: var(--cover, linear-gradient(145deg, #4833a0, #a48fee));
+  overflow: hidden;
+}
+.product-cover img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  background: #1d1836;
+}
+.product-cover::after {
+  content: "";
+  position: absolute;
+  inset: 6px;
+  border: 1px solid rgba(255, 255, 255, .38);
+  border-radius: 7px;
+  pointer-events: none;
+}
+.product-ribbon {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  z-index: 3;
+  background: var(--brand);
+  color: #2b1d6b;
+  padding: 6px 10px;
+  border-radius: 9px;
+  font-size: 10px;
+  font-weight: 900;
+  text-transform: uppercase;
+  letter-spacing: .05em;
+  box-shadow: 0 4px 10px rgba(0,0,0,.1);
+}
+.product-ribbon.soldout {
+  background: var(--danger);
+  color: #fff;
+}
+.favorite-btn {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  z-index: 3;
+  width: 38px;
+  height: 38px;
+  border: 0;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, .92);
+  color: #5a4c88;
+  font-size: 18px;
+  display: grid;
+  place-items: center;
+  box-shadow: 0 4px 12px rgba(0,0,0,.1);
+}
+.favorite-btn.active { color: #d6336c; }
+
+.product-info {
+  padding: 15px;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+}
+.product-category {
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: .1em;
+  font-weight: 900;
+  color: var(--purple-2);
+}
+.product-title-btn {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  text-align: left;
+  width: 100%;
+  margin: 6px 0;
+}
+.product-name {
+  font-size: 15px;
+  line-height: 1.35;
+  font-weight: 800;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  min-height: 40px;
+}
+.product-meta {
+  font-size: 12px;
+  color: var(--muted);
+  margin-bottom: 12px;
+}
+.product-bottom {
+  margin-top: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.product-price-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+.product-price {
+  font: 900 20px Manrope, sans-serif;
+  letter-spacing: -.04em;
+  color: var(--ink);
+}
+.product-stock-pill {
+  font-size: 11px;
+  font-weight: 800;
+  color: var(--success);
+}
+.product-stock-pill.out { color: var(--danger); }
+
+.btn-card-add {
+  width: 100%;
+  min-height: 48px;
+  border-radius: 14px;
+  font-size: 14px;
+  font-weight: 800;
+}
+
+/* Banner Promocional e Sobre */
+.promo-band {
+  background: linear-gradient(135deg, #4b34a6, #321f7d);
+  color: #fff;
+  border-radius: 26px;
+  padding: 32px 36px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  position: relative;
+  overflow: hidden;
+}
+.promo-band::after {
+  content: "✦";
+  position: absolute;
+  font-size: 180px;
+  right: 24%;
+  top: -55px;
+  color: rgba(255, 255, 255, .07);
+  pointer-events: none;
+}
+.promo-band h2 {
+  font: 900 clamp(24px, 3vw, 34px) Manrope, sans-serif;
+  margin: 0 0 8px;
+  letter-spacing: -.05em;
+  position: relative;
+  z-index: 1;
+}
+.promo-band p { font-size: 14px; color: #e2dcff; margin: 0; position: relative; z-index: 1; }
+
+.about-card {
+  background: var(--surface);
+  border: 1.5px solid var(--line);
+  border-radius: 26px;
+  padding: 28px;
+  display: grid;
+  grid-template-columns: 1.15fr .85fr;
+  gap: 26px;
+  align-items: center;
+}
+.about-card h2 { font: 900 clamp(24px, 3vw, 32px)/1.1 Manrope, sans-serif; letter-spacing: -.05em; margin: 8px 0 12px; }
+.about-card p { font-size: 14px; color: var(--muted); line-height: 1.75; margin: 0 0 16px; }
+.mascot-badge {
+  min-height: 200px;
+  background: var(--purple-3);
+  border-radius: 22px;
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  text-align: center;
+  color: var(--purple-2);
+  font-weight: 900;
+  letter-spacing: .08em;
+  font-size: 12px;
+}
+.mascot-badge svg { width: 120px; height: 120px; }
+
+/* Rodapé */
+.site-footer {
+  margin-top: 56px;
+  background: #1f1936;
+  color: #fff;
+  padding: 44px 0 105px;
+}
+.footer-grid {
+  display: grid;
+  grid-template-columns: 1.5fr 1fr 1.2fr 1fr;
+  gap: 28px;
+}
+.footer-grid h4 {
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: .08em;
+  color: var(--brand);
+  margin: 0 0 14px;
+}
+.footer-grid p, .footer-grid a, .footer-grid button {
+  font-size: 13px;
+  line-height: 1.9;
+  color: #cfc8eb;
+  background: none;
+  border: 0;
+  padding: 0;
+  text-align: left;
+  display: block;
+}
+.footer-grid a:hover, .footer-grid button:hover { color: var(--brand); }
+.footer-brand { font: 900 20px Manrope, sans-serif; color: var(--brand); margin-bottom: 8px; }
+.copyright {
+  border-top: 1px solid rgba(255, 255, 255, .15);
+  margin-top: 32px;
+  padding-top: 18px;
+  color: #a9a1c9;
+  font-size: 12px;
+}
+
+/* CATÁLOGO E FILTROS */
+.page-head { padding: 28px 0 12px; }
+.page-head h1 { font: 900 clamp(28px, 4vw, 44px)/1.05 Manrope, sans-serif; letter-spacing: -.06em; margin: 8px 0; }
+.page-head p { font-size: 14px; color: var(--muted); margin: 0; }
+
+.catalog-toolbar {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  margin: 18px 0 14px;
+  flex-wrap: wrap;
+}
+.search-box {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: var(--surface);
+  border: 1.5px solid var(--line);
+  border-radius: 16px;
+  padding: 0 14px;
+  height: 48px;
+  flex: 1;
+  min-width: 220px;
+}
+.search-box:focus-within { border-color: var(--purple-2); }
+.search-box input {
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: var(--ink);
+  width: 100%;
+  font-size: 14px;
+}
+.select {
+  height: 48px;
+  padding: 0 14px;
+  border: 1.5px solid var(--line);
+  border-radius: 16px;
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 800;
+}
+.mobile-filter-trigger { display: none; }
+
+.filter-row {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  padding: 4px 0 14px;
+  scrollbar-width: none;
+}
+.filter-row::-webkit-scrollbar { display: none; }
+.filter-chip {
+  white-space: nowrap;
+  min-height: 42px;
+  padding: 9px 16px;
+  border-radius: 99px;
+  background: var(--surface);
+  border: 1.5px solid var(--line);
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 800;
+}
+.filter-chip.active {
+  background: var(--purple);
+  border-color: var(--purple);
+  color: #fff;
+}
+
+.applied-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 14px;
+  font-size: 12px;
+  color: var(--muted);
+}
+.applied-chip {
+  background: var(--purple-3);
+  color: var(--purple-2);
+  border-radius: 99px;
+  padding: 6px 12px;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.applied-chip button {
+  border: 0;
+  background: none;
+  color: inherit;
+  font-weight: 900;
+  padding: 0;
+  font-size: 15px;
+}
+
+.catalog-layout {
+  display: grid;
+  grid-template-columns: 240px 1fr;
+  gap: 22px;
+}
+.filter-sidebar {
+  align-self: start;
+  background: var(--surface);
+  border: 1.5px solid var(--line);
+  border-radius: 20px;
+  padding: 18px;
+  position: sticky;
+  top: 96px;
+}
+.filter-sidebar h3 { font: 900 16px Manrope, sans-serif; margin: 0 0 14px; }
+.filter-group { border-top: 1px solid var(--line); padding: 14px 0; }
+.filter-group strong { display: block; font-size: 12px; text-transform: uppercase; letter-spacing: .06em; margin-bottom: 10px; }
+.filter-group label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 13px;
+  color: var(--ink);
+  margin: 10px 0;
+  cursor: pointer;
+  min-height: 28px;
+}
+.filter-group input[type="checkbox"] { width: 18px; height: 18px; accent-color: var(--purple); }
+
+.catalog-results-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin: 0 0 14px;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.empty-state {
+  padding: 48px 20px;
+  text-align: center;
+  background: var(--surface);
+  border: 1.5px dashed var(--line);
+  border-radius: 22px;
+  color: var(--muted);
+  font-size: 14px;
+}
+.empty-state strong { display: block; color: var(--ink); font-size: 18px; margin: 10px 0 6px; }
+
+/* PÁGINA DO PRODUTO */
+.breadcrumbs { font-size: 13px; color: var(--muted); padding: 18px 0 0; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.breadcrumbs button { background: transparent; border: 0; color: var(--purple-2); font-weight: 800; padding: 6px 0; }
+
+.product-detail {
+  display: grid;
+  grid-template-columns: 1fr 1.05fr;
+  gap: 34px;
+  background: var(--surface);
+  border: 1.5px solid var(--line);
+  border-radius: 26px;
+  padding: 26px;
+  margin: 18px 0 40px;
+}
+.detail-visual {
+  min-height: 410px;
+  border-radius: 22px;
+  background: linear-gradient(145deg, #eee8ff, #fff5a5);
+  display: grid;
+  place-items: center;
+  position: relative;
+  overflow: hidden;
+  padding: 24px;
+}
+.detail-cover {
+  width: 240px;
+  height: 334px;
+  border-radius: 18px;
+  background: linear-gradient(145deg, #4b37a5, #a78ff0);
+  border: 6px solid #fff;
+  box-shadow: 0 25px 48px rgba(36, 20, 91, .28);
+  display: grid;
+  place-items: center;
+  color: #fff;
+  font-size: 68px;
+  position: relative;
+  overflow: hidden;
+}
+.detail-cover img { width: 100%; height: 100%; object-fit: contain; background: #1d1836; }
+.detail-copy h1 { font: 900 clamp(24px, 3.2vw, 34px)/1.12 Manrope, sans-serif; letter-spacing: -.05em; margin: 10px 0; }
+.detail-price { font: 900 32px Manrope, sans-serif; color: var(--purple-2); margin: 16px 0 8px; }
+.detail-description { font-size: 14px; line-height: 1.75; color: var(--muted); }
+
+.spec-list {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+  margin: 18px 0;
+}
+.spec {
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 12px 14px;
+}
+.spec small { display: block; font-size: 11px; color: var(--muted); font-weight: 700; }
+.spec strong { display: block; font-size: 14px; margin-top: 3px; }
+
+.stock-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 12px;
+  border-radius: 99px;
+  font-size: 12px;
+  font-weight: 900;
+}
+.stock-badge.in { background: var(--success-bg); color: var(--success); }
+.stock-badge.out { background: var(--danger-bg); color: var(--danger); }
+
+.qty-control {
+  display: inline-flex;
+  align-items: center;
+  gap: 14px;
+  background: var(--bg);
+  border: 1.5px solid var(--line);
+  padding: 6px;
+  border-radius: 16px;
+  margin: 14px 0;
+}
+.qty-control button {
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--surface-2);
+  color: var(--purple-2);
+  font-size: 20px;
+  font-weight: 900;
+}
+.qty-control strong { font-size: 18px; min-width: 28px; text-align: center; }
+
+.detail-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 12px;
+}
+.detail-actions-row {
+  display: flex;
+  gap: 10px;
+}
+.detail-actions-row .btn-primary,
+.detail-actions-row .btn-brand { flex: 1; }
+
+/* AUTENTICAÇÃO E ÁREA DO CLIENTE */
+.auth-wrap { padding: 32px 0 70px; display: grid; place-items: center; }
+.auth-card {
+  width: min(490px, 100%);
+  background: var(--surface);
+  border: 1.5px solid var(--line);
+  box-shadow: var(--shadow);
+  border-radius: 26px;
+  padding: 28px;
+}
+.auth-mark { display: flex; gap: 12px; align-items: center; margin-bottom: 18px; }
+.auth-card h1 { font: 900 28px Manrope, sans-serif; letter-spacing: -.05em; margin: 6px 0; }
+.auth-card > p { font-size: 13px; color: var(--muted); line-height: 1.6; }
+
+.quick-demo-box {
+  background: var(--purple-3);
+  border: 1.5px solid color-mix(in srgb, var(--purple-2) 35%, transparent);
+  border-radius: 18px;
+  padding: 14px;
+  margin: 16px 0;
+}
+.quick-demo-box strong { display: block; font-size: 12px; color: var(--purple-2); margin-bottom: 10px; text-transform: uppercase; letter-spacing: .06em; }
+.quick-demo-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+
+.tabs {
+  display: flex;
+  gap: 6px;
+  background: var(--bg);
+  padding: 5px;
+  border-radius: 15px;
+  margin: 18px 0;
+}
+.tabs button {
+  flex: 1;
+  border: 0;
+  min-height: 44px;
+  border-radius: 11px;
+  background: transparent;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 900;
+}
+.tabs button.active {
+  background: var(--surface);
+  color: var(--purple-2);
+  box-shadow: var(--shadow-sm);
+}
+
+.field { display: block; margin: 14px 0; }
+.field span { display: block; font-size: 12px; font-weight: 800; margin-bottom: 6px; color: var(--ink); }
+.field input, .field select, .field textarea {
+  width: 100%;
+  min-height: 48px;
+  border: 1.5px solid var(--line);
+  border-radius: 14px;
+  background: var(--bg);
+  color: var(--ink);
+  padding: 10px 14px;
+  outline: 0;
+  font-size: 14px;
+}
+.field input:focus, .field select:focus, .field textarea:focus {
+  border-color: var(--purple-2);
+  background: var(--surface);
+}
+.field textarea { min-height: 92px; resize: vertical; }
+
+.role-note {
+  padding: 12px 14px;
+  background: var(--warning-bg);
+  border: 1px solid color-mix(in srgb, var(--warning) 30%, transparent);
+  border-radius: 14px;
+  font-size: 12px;
+  line-height: 1.55;
+  color: var(--ink);
+  margin: 12px 0;
+}
+
+.customer-shell {
+  display: grid;
+  grid-template-columns: 230px 1fr;
+  gap: 20px;
+  padding: 28px 0 70px;
+}
+.customer-nav, .customer-panel {
+  background: var(--surface);
+  border: 1.5px solid var(--line);
+  border-radius: 22px;
+  padding: 18px;
+}
+.customer-nav h3 { font: 900 13px Manrope, sans-serif; letter-spacing: .08em; margin: 4px 8px 14px; color: var(--muted); }
+.customer-nav button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  text-align: left;
+  background: transparent;
+  border: 0;
+  min-height: 46px;
+  padding: 10px 12px;
+  border-radius: 13px;
+  font-size: 14px;
+  font-weight: 800;
+  color: var(--muted);
+  margin-bottom: 4px;
+}
+.customer-nav button.active { background: var(--purple-3); color: var(--purple-2); }
+.customer-panel h2 { font: 900 24px Manrope, sans-serif; margin: 0 0 6px; }
+
+.metric-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin: 18px 0; }
+.metric { border: 1.5px solid var(--line); background: var(--bg); border-radius: 16px; padding: 16px; }
+.metric small { display: block; color: var(--muted); font-size: 12px; font-weight: 700; }
+.metric strong { display: block; font: 900 26px Manrope, sans-serif; margin-top: 6px; }
+
+/* CHAT BIDIRECIONAL */
+.chat-window {
+  display: grid;
+  grid-template-columns: 260px 1fr;
+  min-height: 490px;
+  background: var(--surface);
+  border: 1.5px solid var(--line);
+  border-radius: 22px;
+  overflow: hidden;
+}
+.chat-threads { padding: 16px; border-right: 1px solid var(--line); background: var(--bg); }
+.chat-threads h3 { font: 900 14px Manrope, sans-serif; margin: 0 0 12px; }
+.thread-card {
+  padding: 13px;
+  background: var(--purple-3);
+  border-radius: 14px;
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--purple-2);
+  margin-bottom: 8px;
+}
+.thread-card small { display: block; color: var(--muted); font-weight: 600; margin-top: 4px; font-size: 11px; }
+
+.chat-main { display: flex; flex-direction: column; min-width: 0; }
+.chat-top {
+  padding: 15px 18px;
+  border-bottom: 1px solid var(--line);
+  font-size: 14px;
+  font-weight: 900;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.chat-context-pill {
+  background: var(--brand-soft);
+  color: #362285;
+  padding: 5px 10px;
+  border-radius: 99px;
+  font-size: 11px;
+  font-weight: 900;
+}
+.chat-history {
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  flex: 1;
+  overflow-y: auto;
+  max-height: 360px;
+}
+.message {
+  padding: 12px 15px;
+  border-radius: 16px;
+  background: var(--surface-2);
+  font-size: 14px;
+  line-height: 1.5;
+  max-width: 82%;
+  align-self: flex-start;
+}
+.message.mine {
+  align-self: flex-end;
+  background: var(--purple);
+  color: #fff;
+}
+.message-meta {
+  display: block;
+  font-size: 10px;
+  opacity: .75;
+  margin-top: 5px;
+}
+.chat-compose {
+  border-top: 1px solid var(--line);
+  padding: 12px;
+  display: flex;
+  gap: 8px;
+  background: var(--surface);
+}
+.chat-compose input {
+  min-width: 0;
+  flex: 1;
+  min-height: 48px;
+  border: 1.5px solid var(--line);
+  border-radius: 14px;
+  background: var(--bg);
+  color: var(--ink);
+  padding: 0 14px;
+  font-size: 14px;
+}
+
+/* PAINEL ADMINISTRATIVO */
+.admin-intro { padding: 24px 0 16px; display: flex; justify-content: space-between; align-items: flex-end; gap: 12px; flex-wrap: wrap; }
+.admin-intro h1 { font: 900 clamp(26px, 3.5vw, 34px) Manrope, sans-serif; letter-spacing: -.05em; margin: 6px 0; }
+.admin-intro p { font-size: 13px; color: var(--muted); margin: 0; }
+
+.admin-layout {
+  display: grid;
+  grid-template-columns: 245px minmax(0, 1fr);
+  gap: 20px;
+  padding-bottom: 70px;
+}
+.admin-sidebar {
+  background: #251c44;
+  color: #fff;
+  border-radius: 22px;
+  padding: 16px;
+  height: max-content;
+  position: sticky;
+  top: 94px;
+}
+.admin-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 4px 6px 16px;
+  border-bottom: 1px solid rgba(255, 255, 255, .15);
+  margin-bottom: 10px;
+}
+.admin-brand .brand-symbol { width: 40px; height: 40px; border-radius: 13px; }
+.admin-brand strong { font: 900 13px Manrope, sans-serif; color: var(--brand); }
+.admin-brand small { display: block; font-size: 9px; color: #c7bfe9; margin-top: 2px; }
+.admin-nav-label {
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: .14em;
+  color: #a99dcf;
+  padding: 12px 10px 6px;
+  font-weight: 900;
+}
+.admin-sidebar button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 46px;
+  border: 0;
+  background: transparent;
+  color: #dfd9f5;
+  padding: 10px 12px;
+  border-radius: 13px;
+  text-align: left;
+  font-size: 13px;
+  font-weight: 800;
+  margin: 2px 0;
+}
+.admin-sidebar button.active, .admin-sidebar button:hover {
+  background: rgba(255, 255, 255, .14);
+  color: var(--brand);
+}
+.admin-badge {
+  margin-left: auto;
+  background: var(--brand);
+  color: #251c44;
+  font-size: 11px;
+  font-weight: 900;
+  padding: 2px 8px;
+  border-radius: 99px;
+}
+
+.admin-topbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 16px;
+  flex-wrap: wrap;
+}
+.admin-topbar h2 { font: 900 22px Manrope, sans-serif; margin: 0; }
+.admin-topbar p { font-size: 13px; color: var(--muted); margin: 4px 0 0; }
+.admin-top-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+
+.admin-kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+.kpi {
+  background: var(--surface);
+  border: 1.5px solid var(--line);
+  border-radius: 18px;
+  padding: 16px;
+}
+.kpi-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.kpi-icon {
+  width: 36px;
+  height: 36px;
+  border-radius: 11px;
+  background: var(--purple-3);
+  color: var(--purple-2);
+  display: grid;
+  place-items: center;
+  font-weight: 900;
+}
+.kpi small { color: var(--muted); font-size: 12px; font-weight: 800; }
+.kpi strong { display: block; font: 900 24px Manrope, sans-serif; margin: 10px 0 4px; }
+.kpi em { font-size: 11px; color: var(--success); font-style: normal; font-weight: 800; }
+
+.admin-card {
+  background: var(--surface);
+  border: 1.5px solid var(--line);
+  border-radius: 20px;
+  padding: 18px;
+  margin-top: 14px;
+}
+.admin-card-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 14px;
+  flex-wrap: wrap;
+}
+.admin-card-head h3 { font: 900 16px Manrope, sans-serif; margin: 0; }
+
+/* Status Badges separados (Financeiro vs Logístico) */
+.status {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 10px;
+  border-radius: 99px;
+  font-size: 11px;
+  font-weight: 900;
+  white-space: nowrap;
+}
+.status::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+.status.paid, .status.done { background: var(--success-bg); color: var(--success); }
+.status.pending { background: var(--warning-bg); color: var(--warning); }
+.status.shipped { background: var(--info-bg); color: var(--info); }
+.status.cancelled { background: var(--danger-bg); color: var(--danger); }
+
+.admin-table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 15px; }
+.admin-table { width: 100%; border-collapse: collapse; min-width: 640px; }
+.admin-table th, .admin-table td {
+  text-align: left;
+  padding: 13px 14px;
+  border-bottom: 1px solid var(--line);
+  font-size: 13px;
+}
+.admin-table th {
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: .07em;
+  color: var(--muted);
+  background: var(--bg);
+}
+.table-actions { display: flex; gap: 6px; flex-wrap: wrap; }
+.table-actions button {
+  min-height: 38px;
+  padding: 6px 11px;
+  border: 1.5px solid var(--line);
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--purple-2);
+  font-size: 12px;
+  font-weight: 800;
+}
+
+/* Cards responsivos no Admin para Mobile */
+.admin-mobile-cards { display: none; gap: 12px; }
+.admin-m-card {
+  background: var(--bg);
+  border: 1.5px solid var(--line);
+  border-radius: 16px;
+  padding: 15px;
+}
+
+/* Busca TCGdex no modal Admin */
+.tcgdex-box {
+  background: var(--purple-3);
+  border: 1.5px solid color-mix(in srgb, var(--purple-2) 40%, transparent);
+  border-radius: 16px;
+  padding: 14px;
+  margin-bottom: 16px;
+}
+.tcgdex-results {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+  gap: 8px;
+  margin-top: 10px;
+  max-height: 220px;
+  overflow-y: auto;
+}
+.tcgdex-item {
+  background: var(--surface);
+  border: 1.5px solid var(--line);
+  border-radius: 12px;
+  padding: 8px;
+  text-align: center;
+  font-size: 11px;
+  font-weight: 800;
+}
+.tcgdex-item:hover { border-color: var(--purple-2); }
+.tcgdex-item img { height: 84px; margin: 0 auto 6px; object-fit: contain; }
+
+/* Caixa de Entrada Admin */
+.inbox-layout {
+  display: grid;
+  grid-template-columns: 280px 1fr;
+  min-height: 470px;
+  border: 1.5px solid var(--line);
+  border-radius: 18px;
+  overflow: hidden;
+  background: var(--surface);
+}
+.inbox-list { border-right: 1px solid var(--line); padding: 12px; background: var(--bg); }
+.inbox-item {
+  padding: 13px;
+  border-radius: 13px;
+  cursor: pointer;
+  margin-bottom: 6px;
+  border: 1px solid transparent;
+}
+.inbox-item:hover, .inbox-item.active {
+  background: var(--purple-3);
+  border-color: color-mix(in srgb, var(--purple-2) 30%, transparent);
+}
+.inbox-item strong { font-size: 13px; display: flex; justify-content: space-between; align-items: center; }
+.inbox-item small { font-size: 12px; color: var(--muted); display: block; margin-top: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* MODAIS E GAVETA DO CARRINHO */
+.modal-backdrop, .drawer-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(16, 12, 36, .66);
+  backdrop-filter: blur(4px);
+  z-index: 100;
+  display: none;
+}
+.modal-backdrop.open { display: flex; align-items: center; justify-content: center; padding: 16px; }
+.drawer-backdrop.open { display: block; }
+
+.modal {
+  width: min(640px, 100%);
+  max-height: min(90vh, 880px);
+  overflow-y: auto;
+  background: var(--surface);
+  border: 1.5px solid var(--line);
+  border-radius: 24px;
+  padding: 24px;
+  box-shadow: 0 28px 80px rgba(0,0,0,.4);
+}
+.modal-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+.modal-head h2 { font: 900 21px Manrope, sans-serif; margin: 0; }
+.modal-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 18px; flex-wrap: wrap; }
+
+.drawer {
+  position: absolute;
+  right: 0;
+  top: 0;
+  height: 100%;
+  width: min(460px, 100%);
+  background: var(--surface);
+  padding: 22px;
+  display: flex;
+  flex-direction: column;
+  box-shadow: -14px 0 45px rgba(0,0,0,.3);
+}
+.cart-lines { flex: 1; overflow-y: auto; margin: 14px 0; }
+.cart-line {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--line);
+}
+.cart-mini {
+  height: 64px;
+  width: 52px;
+  border-radius: 12px;
+  background: var(--purple-3);
+  display: grid;
+  place-items: center;
+  font-size: 24px;
+  flex: none;
+  overflow: hidden;
+}
+.cart-mini img { width: 100%; height: 100%; object-fit: contain; }
+.cart-line-info { flex: 1; min-width: 0; }
+.cart-line-info strong { display: block; font-size: 13px; }
+.cart-line-info small { display: block; font-size: 12px; color: var(--muted); margin-top: 2px; }
+.line-controls { display: flex; align-items: center; gap: 8px; margin-top: 8px; }
+.line-controls button {
+  width: 34px;
+  height: 34px;
+  border: 0;
+  border-radius: 10px;
+  background: var(--surface-2);
+  color: var(--purple-2);
+  font-weight: 900;
+  font-size: 16px;
+}
+
+.cart-summary { border-top: 1.5px solid var(--line); padding-top: 14px; }
+.cart-total { display: flex; justify-content: space-between; font: 900 20px Manrope, sans-serif; margin: 8px 0 14px; }
+
+/* NAVEGAÇÃO INFERIOR FIXA NO CELULAR */
+.mobile-nav {
+  position: fixed;
+  z-index: 60;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  display: none;
+  justify-content: space-around;
+  align-items: center;
+  padding: 8px 8px calc(8px + env(safe-area-inset-bottom));
+  background: color-mix(in srgb, var(--surface) 96%, transparent);
+  backdrop-filter: blur(18px);
+  border-top: 1.5px solid var(--line);
+  box-shadow: 0 -10px 30px rgba(30, 20, 80, .10);
+}
+.mobile-nav button {
+  flex: 1;
+  min-height: 52px;
+  background: transparent;
+  border: 0;
+  color: var(--muted);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  font-size: 11px;
+  font-weight: 800;
+  position: relative;
+}
+.mobile-nav button .nav-icon {
+  font-size: 20px;
+  line-height: 1.1;
+  padding: 3px 14px;
+  border-radius: 12px;
+  transition: background .15s;
+}
+.mobile-nav button.active { color: var(--purple-2); font-weight: 900; }
+.mobile-nav button.active .nav-icon { background: var(--purple-3); }
+.mobile-nav-badge {
+  position: absolute;
+  top: 2px;
+  right: calc(50% - 22px);
+  min-width: 18px;
+  height: 18px;
+  padding: 0 4px;
+  border-radius: 99px;
+  background: var(--brand);
+  color: #2b1d6b;
+  font-size: 10px;
+  font-weight: 900;
+  display: grid;
+  place-items: center;
+  border: 2px solid var(--surface);
+}
+
+/* Toast Notification */
+.toast {
+  position: fixed;
+  z-index: 160;
+  bottom: 28px;
+  left: 50%;
+  transform: translate(-50%, 20px);
+  opacity: 0;
+  pointer-events: none;
+  background: #211b38;
+  color: #fff;
+  padding: 14px 20px;
+  border-radius: 16px;
+  font-size: 13px;
+  font-weight: 700;
+  box-shadow: 0 14px 34px rgba(0,0,0,.3);
+  transition: .22s ease;
+  max-width: calc(100% - 32px);
+  text-align: center;
+}
+.toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+.admin-form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0 14px; }
+.admin-form-grid .full { grid-column: 1 / -1; }
+
+/* RESPONSIVIDADE MOBILE-FIRST */
+@media (max-width: 1024px) {
+  .desktop-nav { display: none; }
+  .search-desktop { display: none; }
+  .mobile-search-strip { display: block; }
+  .category-grid { grid-template-columns: repeat(3, 1fr); }
+  .product-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .benefits { grid-template-columns: repeat(2, 1fr); }
+  .admin-kpis { grid-template-columns: repeat(2, 1fr); }
+}
+
+@media (max-width: 760px) {
+  .wrap { width: min(100% - 28px, var(--max)); }
+  .topline { font-size: 10px; padding: 5px 10px; }
+  .header-inner { min-height: 66px; gap: 8px; }
+  .brand-symbol { width: 42px; height: 42px; border-radius: 14px; }
+  .brand-word { font-size: 16px; }
+  .brand-sub { font-size: 8px; }
+  .header-cta-desktop { display: none; }
+  .tool-label-hide-mobile { display: none; }
+
+  .hero { grid-template-columns: 1fr; border-radius: 24px; margin: 14px auto; }
+  .hero-copy { padding: 28px 22px 8px; }
+  .hero h1 { font-size: 34px; }
+  .hero-copy p { font-size: 14px; margin-bottom: 20px; }
+  .hero-ctas { flex-direction: column; }
+  .hero-ctas .btn { width: 100%; }
+  .hero-art { min-height: 220px; padding: 10px 20px 24px; }
+  .mascot-hero { width: 175px; height: 175px; }
+  .orb.one { width: 180px; height: 180px; right: 22%; top: 8%; }
+  .float-card { width: 88px; height: 124px; right: 14%; bottom: 12%; }
+
+  .benefits { grid-template-columns: 1fr 1fr; gap: 8px; }
+  .benefit { padding: 12px; }
+  .benefit-icon { width: 38px; height: 38px; font-size: 18px; }
+
+  .category-grid { grid-template-columns: repeat(2, 1fr); gap: 10px; }
+  .category-tile { min-height: 98px; padding: 14px 12px; }
+
+  .product-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .product-visual { height: 164px; }
+  .product-cover { height: 126px; width: 92px; }
+  .product-info { padding: 11px; }
+  .product-name { font-size: 13px; min-height: 36px; }
+  .product-price { font-size: 17px; }
+  .btn-card-add { min-height: 46px; font-size: 13px; padding: 10px; }
+
+  .promo-band { flex-direction: column; align-items: stretch; padding: 24px 20px; }
+  .about-card { grid-template-columns: 1fr; padding: 20px; }
+
+  .footer-grid { grid-template-columns: 1fr; gap: 22px; }
+  .site-footer { padding-bottom: 110px; }
+
+  .catalog-layout { grid-template-columns: 1fr; }
+  .filter-sidebar { display: none; }
+  .mobile-filter-trigger { display: inline-flex; }
+
+  .product-detail { grid-template-columns: 1fr; padding: 16px; gap: 18px; }
+  .detail-visual { min-height: 280px; }
+  .detail-cover { width: 175px; height: 245px; }
+
+  .customer-shell { grid-template-columns: 1fr; }
+  .customer-nav { display: flex; overflow-x: auto; gap: 6px; padding: 10px; }
+  .customer-nav h3 { display: none; }
+  .customer-nav button { width: auto; white-space: nowrap; }
+  .metric-grid { grid-template-columns: 1fr; }
+
+  .chat-window { grid-template-columns: 1fr; }
+  .chat-threads { border-right: 0; border-bottom: 1px solid var(--line); }
+
+  .admin-layout { grid-template-columns: 1fr; }
+  .admin-sidebar {
+    position: static;
+    display: flex;
+    overflow-x: auto;
+    gap: 6px;
+    padding: 10px;
+    border-radius: 16px;
+  }
+  .admin-brand, .admin-nav-label { display: none; }
+  .admin-sidebar button { width: auto; white-space: nowrap; margin: 0; }
+  .admin-table-wrap { display: none; }
+  .admin-mobile-cards { display: grid; }
+  .inbox-layout { grid-template-columns: 1fr; }
+  .inbox-list { border-right: 0; border-bottom: 1px solid var(--line); display: flex; overflow-x: auto; gap: 8px; }
+  .inbox-item { min-width: 170px; margin: 0; }
+  .admin-form-grid { grid-template-columns: 1fr; }
+  .quick-demo-btns { grid-template-columns: 1fr; }
+
+  .mobile-nav { display: flex; }
+  .toast { bottom: 92px; }
+}
+</style>
+</head>
+<body>
+
+<div class="topline">CARD GAMES <b>✦</b> COLECIONÁVEIS <b>✦</b> VALPARAÍSO DE GOIÁS — GO</div>
+
+<header class="site-header">
+  <div class="wrap header-inner">
+    <a href="#home" class="brand" onclick="go('home');return false">
+      <span class="brand-symbol" id="brandSymbol"></span>
+      <span>
+        <span class="brand-word">CARDARE TCG SHOP</span>
+        <span class="brand-sub">JOGOS E COLECIONÁVEIS</span>
+      </span>
+    </a>
+
+    <nav class="desktop-nav" aria-label="Navegação principal">
+      <button class="active" data-nav="home" onclick="go('home')">Início</button>
+      <button data-nav="catalog" onclick="go('catalog')">Catálogo</button>
+      <button data-nav="about" onclick="go('about')">Sobre nós</button>
+      <button data-nav="contact" onclick="go('contact')">Contato &amp; Local</button>
+    </nav>
+
+    <div class="header-tools">
+      <label class="search-desktop">
+        <span>⌕</span>
+        <input id="desktopSearchInput" aria-label="Buscar cartas e produtos" placeholder="Buscar cartas, coleções..." onkeydown="if(event.key==='Enter'){syncSearch(this.value);go('catalog')}">
+      </label>
+
+      <button class="icon-btn" onclick="toggleTheme()" id="themeButton" aria-label="Alternar tema claro ou escuro" title="Alternar tema">☾</button>
+
+      <button class="icon-btn" onclick="openCart()" aria-label="Abrir carrinho">
+        ♧ <span class="tool-label-hide-mobile">Carrinho</span>
+        <span class="badge-dot" id="cartCount">0</span>
+      </button>
+
+      <button class="icon-btn" onclick="goAccountOrLogin()" aria-label="Minha conta">
+        ♙ <span class="tool-label-hide-mobile" id="headerAccountLabel">Entrar</span>
+        <span class="badge-dot" id="headerMsgDot" style="display:none">0</span>
+      </button>
+
+      <button class="btn btn-primary btn-sm header-cta-desktop" onclick="go('catalog')">Explorar Loja →</button>
+    </div>
+  </div>
+
+  <!-- Barra de busca ampla e acessível logo abaixo do cabeçalho no celular -->
+  <div class="mobile-search-strip">
+    <div class="wrap">
+      <div class="mobile-search-box">
+        <span style="font-size:18px;color:var(--purple-2)">⌕</span>
+        <input id="mobileSearchInput" type="search" aria-label="Buscar cartas, coleções, números ou produtos" placeholder="Buscar cartas, coleções, números ou produtos..." oninput="handleMobileSearch(this.value)" onkeydown="if(event.key==='Enter'){go('catalog')}">
+        <button class="mobile-search-clear" id="mobileSearchClear" onclick="clearMobileSearch()" aria-label="Limpar busca">×</button>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main>
+  <!-- ==================== VIEW: HOME ==================== -->
+  <section class="view active" id="view-home">
+    <div class="wrap">
+      <section class="hero">
+        <div class="hero-copy">
+          <span class="hero-badge">✦ O universo TCG mais perto de você</span>
+          <h1>Encontre sua próxima carta favorita.</h1>
+          <p>Um lugar para jogar, encontrar outros jogadores, abrir seus packs e aumentar sua coleção! Cartas avulsas, lacrados e acessórios em Valparaíso de Goiás.</p>
+          <div class="hero-ctas">
+            <button class="btn btn-primary" onclick="go('catalog')">Explorar Catálogo Completo →</button>
+            <button class="btn btn-hero-sec" onclick="go('contact')">📍 Como Chegar na Loja</button>
+          </div>
+          <div class="hero-trust">
+            <span>✦ Estoque Real Conferido</span>
+            <span>⚡ Pix &amp; Cartões (Mercado Pago)</span>
+            <span>⌂ Retirada no Jd. Céu Azul</span>
+          </div>
+        </div>
+
+        <div class="hero-art">
+          <div class="orb one"></div>
+          <div class="orb two"></div>
+          <span class="hero-star a">✦</span>
+          <span class="hero-star b">✧</span>
+          <span class="hero-star c">✦</span>
+          <div class="mascot-hero" id="heroMascotSlot"></div>
+          <div class="float-card">
+            <div class="card-art">✦</div>
+          </div>
+        </div>
+      </section>
+
+      <section class="benefits">
+        <div class="benefit">
+          <span class="benefit-icon">🃏</span>
+          <div><strong>Cartas Avulsas</strong><small>Condição e idioma verificados</small></div>
+        </div>
+        <div class="benefit">
+          <span class="benefit-icon">📦</span>
+          <div><strong>Produtos Lacrados</strong><small>Boosters, ETBs e Coleções</small></div>
+        </div>
+        <div class="benefit">
+          <span class="benefit-icon">💬</span>
+          <div><strong>Chat Direto com a Loja</strong><small>Tire dúvidas em tempo real</small></div>
+        </div>
+        <div class="benefit">
+          <span class="benefit-icon">📍</span>
+          <div><strong>Valparaíso de Goiás</strong><small>Retirada grátis ou entrega</small></div>
+        </div>
+      </section>
+
+      <section class="section">
+        <div class="section-head">
+          <div>
+            <div class="eyebrow">Encontre do seu jeito</div>
+            <h2>Explore por categoria</h2>
+            <p>Toque em uma categoria para filtrar o catálogo imediatamente.</p>
+          </div>
+          <button class="btn btn-ghost btn-sm" onclick="clearFilters();go('catalog')">Ver tudo →</button>
+        </div>
+        <div class="category-grid">
+          <button class="category-tile" onclick="selectCategory('Cartas avulsas')">
+            <span class="category-icon">🃏</span>
+            <div><strong>Cartas avulsas</strong><small>Singles e raridades</small></div>
+          </button>
+          <button class="category-tile" onclick="selectCategory('Produtos lacrados')">
+            <span class="category-icon">📦</span>
+            <div><strong>Produtos lacrados</strong><small>Boxes e coleções</small></div>
+          </button>
+          <button class="category-tile" onclick="selectCategory('Boosters')">
+            <span class="category-icon">✨</span>
+            <div><strong>Boosters</strong><small>Abra novos pacotes</small></div>
+          </button>
+          <button class="category-tile" onclick="selectCategory('Decks')">
+            <span class="category-icon">🎴</span>
+            <div><strong>Decks</strong><small>Prontos para jogar</small></div>
+          </button>
+          <button class="category-tile" onclick="selectCategory('Acessórios')">
+            <span class="category-icon">🧰</span>
+            <div><strong>Acessórios</strong><small>Sleeves, deck box e playmats</small></div>
+          </button>
+          <button class="category-tile" onclick="selectCategory('Códigos digitais')">
+            <span class="category-icon">⌘</span>
+            <div><strong>Códigos digitais</strong><small>Pokémon TCG Live</small></div>
+          </button>
+        </div>
+      </section>
+
+      <section class="section">
+        <div class="section-head">
+          <div>
+            <div class="eyebrow">Escolhas da Cardare</div>
+            <h2>Destaques da Semana</h2>
+            <p>Itens selecionados pela equipe com estoque real disponível.</p>
+          </div>
+          <button class="btn btn-primary btn-sm" onclick="go('catalog')">Ver Catálogo Completo →</button>
+        </div>
+        <div class="product-grid" id="featuredGrid"></div>
+      </section>
+
+      <section class="section">
+        <div class="promo-band">
+          <div>
+            <h2>Seu próximo deck começa aqui.</h2>
+            <p>Precisa de uma carta específica ou quer tirar dúvida sobre condição? Fale direto com nossa equipe!</p>
+          </div>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;position:relative;z-index:2">
+            <button class="btn btn-brand" onclick="go('catalog')">Encontrar Produtos →</button>
+            <button class="btn btn-outline" style="color:#fff;border-color:rgba(255,255,255,.4)" onclick="openProductChat(null)">💬 Falar no Chat</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="section">
+        <div class="about-card">
+          <div>
+            <div class="eyebrow">Prazer, somos a Cardare</div>
+            <h2>Um lugar para jogar, encontrar outros jogadores, abrir seus packs e aumentar sua coleção!</h2>
+            <p>A Cardare TCG Shop nasceu para fortalecer a comunidade de jogadores e colecionadores em Valparaíso de Goiás — GO. Aqui você compra com transparência, confere o estado real de cada carta e pode retirar pessoalmente na loja.</p>
+            <div style="display:flex;gap:10px;flex-wrap:wrap">
+              <button class="btn btn-primary" onclick="go('about')">Conheça Nossa História →</button>
+              <a class="btn btn-whatsapp" href="https://wa.me/556198911356" target="_blank" rel="noopener">WhatsApp da Loja</a>
+            </div>
+          </div>
+          <div class="mascot-badge">
+            <div id="aboutMascotSlot"></div>
+            <span>CARDARE TCG SHOP<br><small style="color:var(--muted)">JOGOS E COLECIONÁVEIS</small></span>
+          </div>
+        </div>
+      </section>
+    </div>
+  </section>
+
+  <!-- ==================== VIEW: CATALOG ==================== -->
+  <section class="view" id="view-catalog">
+    <div class="wrap">
+      <div class="page-head">
+        <div class="eyebrow">Loja Online</div>
+        <h1>Catálogo de Produtos</h1>
+        <p>Pesquise por nome, coleção ou número e filtre por condição, idioma e disponibilidade.</p>
+      </div>
+
+      <div class="catalog-toolbar">
+        <label class="search-box">
+          <span>⌕</span>
+          <input id="catalogSearch" placeholder="Nome da carta, coleção, número ou SKU..." oninput="syncSearch(this.value)">
+        </label>
+        <button class="btn btn-ghost mobile-filter-trigger" onclick="openMobileFilterModal()">⚙ Filtrar</button>
+        <select class="select" id="catalogSort" aria-label="Ordenar produtos" onchange="renderCatalog()">
+          <option value="featured">Ordenar: Em destaque</option>
+          <option value="low">Menor preço</option>
+          <option value="high">Maior preço</option>
+          <option value="az">Nome A–Z</option>
+        </select>
+        <button class="btn btn-outline btn-sm" onclick="clearFilters()">Limpar</button>
+      </div>
+
+      <div class="filter-row" id="filterChips">
+        <button class="filter-chip active" data-cat="Todos" onclick="selectCategory('Todos')">Todos</button>
+        <button class="filter-chip" data-cat="Cartas avulsas" onclick="selectCategory('Cartas avulsas')">Cartas avulsas</button>
+        <button class="filter-chip" data-cat="Produtos lacrados" onclick="selectCategory('Produtos lacrados')">Produtos lacrados</button>
+        <button class="filter-chip" data-cat="Boosters" onclick="selectCategory('Boosters')">Boosters</button>
+        <button class="filter-chip" data-cat="Decks" onclick="selectCategory('Decks')">Decks</button>
+        <button class="filter-chip" data-cat="Acessórios" onclick="selectCategory('Acessórios')">Acessórios</button>
+        <button class="filter-chip" data-cat="Códigos digitais" onclick="selectCategory('Códigos digitais')">Códigos digitais</button>
+      </div>
+
+      <div class="applied-row" id="appliedFilters"></div>
+
+      <div class="catalog-layout">
+        <aside class="filter-sidebar" aria-label="Filtros laterais">
+          <h3>Refinar Busca</h3>
+          <div class="filter-group">
+            <strong>Disponibilidade</strong>
+            <label><input type="checkbox" id="filterOnlyStock" onchange="renderCatalog()"> Apenas em estoque</label>
+          </div>
+          <div class="filter-group">
+            <strong>Condição</strong>
+            <label><input type="checkbox" class="cond-check" value="Near Mint" onchange="renderCatalog()"> Near Mint (NM)</label>
+            <label><input type="checkbox" class="cond-check" value="Excellent" onchange="renderCatalog()"> Excellent (EX)</label>
+            <label><input type="checkbox" class="cond-check" value="Lightly Played" onchange="renderCatalog()"> Lightly Played (LP)</label>
+            <label><input type="checkbox" class="cond-check" value="Lacrado" onchange="renderCatalog()"> Lacrado / Novo</label>
+          </div>
+          <div class="filter-group">
+            <strong>Idioma</strong>
+            <label><input type="checkbox" class="lang-check" value="Português" onchange="renderCatalog()"> Português</label>
+            <label><input type="checkbox" class="lang-check" value="Inglês" onchange="renderCatalog()"> Inglês</label>
+            <label><input type="checkbox" class="lang-check" value="Japonês" onchange="renderCatalog()"> Japonês</label>
+          </div>
+        </aside>
+
+        <div>
+          <div class="catalog-results-head">
+            <span id="catalogCount">0 produtos encontrados</span>
+            <span>Exibindo catálogo atualizado</span>
+          </div>
+          <div class="product-grid" id="catalogGrid"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== VIEW: PRODUCT DETAIL ==================== -->
+  <section class="view" id="view-product">
+    <div class="wrap">
+      <div class="breadcrumbs">
+        <button onclick="go('home')">Início</button> /
+        <button onclick="go('catalog')">Catálogo</button> /
+        <span id="crumbName">Produto</span>
+      </div>
+
+      <div class="product-detail">
+        <div class="detail-visual" id="detailVisualBg">
+          <div class="detail-cover" id="detailCover">✦</div>
+        </div>
+
+        <div class="detail-copy">
+          <div class="eyebrow" id="detailCategory">CARTA AVULSA • POKÉMON</div>
+          <h1 id="detailName">Nome do Produto</h1>
+          <div id="detailStockBadge" class="stock-badge in">● Em estoque</div>
+
+          <div class="detail-price" id="detailPrice">R$ 0,00</div>
+          <p class="detail-description" id="detailDescription">Descrição detalhada.</p>
+
+          <!-- Metadados obrigatórios antes do CTA -->
+          <div class="spec-list">
+            <div class="spec"><small>Condição</small><strong id="detailCondition">Near Mint</strong></div>
+            <div class="spec"><small>Idioma</small><strong id="detailLanguage">Português</strong></div>
+            <div class="spec"><small>Coleção / Expansão</small><strong id="detailSet">—</strong></div>
+            <div class="spec"><small>Número &amp; Raridade</small><strong id="detailNumberRarity">—</strong></div>
+            <div class="spec"><small>Acabamento</small><strong id="detailFinish">Normal</strong></div>
+            <div class="spec"><small>Estoque Real</small><strong id="detailQtyText">—</strong></div>
+          </div>
+
+          <div id="detailPurchaseControls">
+            <div class="qty-control">
+              <button type="button" onclick="changeDetailQty(-1)" aria-label="Diminuir quantidade">−</button>
+              <strong id="detailQtyPick">1</strong>
+              <button type="button" onclick="changeDetailQty(1)" aria-label="Aumentar quantidade">+</button>
+            </div>
+
+            <div class="detail-actions">
+              <div class="detail-actions-row">
+                <button class="btn btn-primary" id="detailAddBtn" onclick="addDetailToCart()">🛒 Adicionar ao Carrinho</button>
+                <button class="icon-btn" id="detailFavBtn" onclick="toggleFavorite(currentProductId)" aria-label="Favoritar produto">♡</button>
+              </div>
+              <button class="btn btn-ghost btn-block" onclick="openProductChat(currentProductId)">💬 Tirar dúvida sobre este produto</button>
+            </div>
+          </div>
+
+          <!-- Botão quando Esgotado -->
+          <div id="detailSoldOutControls" style="display:none;margin-top:16px">
+            <div class="detail-actions">
+              <button class="btn btn-brand btn-block" onclick="registerProductInterest(currentProductId)">🔔 Tenho interesse (Avise-me quando voltar)</button>
+              <button class="btn btn-ghost btn-block" onclick="openProductChat(currentProductId)">💬 Perguntar à loja sobre reposição</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== VIEW: LOGIN / REGISTER / RECOVERY ==================== -->
+  <section class="view" id="view-login">
+    <div class="wrap auth-wrap">
+      <div class="auth-card">
+        <div class="auth-mark">
+          <span class="brand-symbol" id="authSymbol"></span>
+          <div>
+            <span class="brand-word">CARDARE TCG SHOP</span>
+            <span class="brand-sub">ÁREA DO CLIENTE &amp; LOJA</span>
+          </div>
+        </div>
+
+        <h1 id="authTitle">Entre na sua conta.</h1>
+        <p id="authSubtitle">Acompanhe seus pedidos, converse em tempo real com a loja e finalize suas compras.</p>
+
+        <!-- Acesso Rápido 1 Toque para Teste no Celular -->
+        <div class="quick-demo-box">
+          <strong>⚡ Teste Rápido em 1 Toque (Sem digitar)</strong>
+          <div class="quick-demo-btns">
+            <button type="button" class="btn btn-primary btn-sm" onclick="quickLogin('customer')">⚡ Entrar como Cliente Teste</button>
+            <button type="button" class="btn btn-brand btn-sm" onclick="quickLogin('admin')">🛡️ Entrar como Admin Loja</button>
+          </div>
+        </div>
+
+        <div class="tabs">
+          <button type="button" id="tabLogin" class="active" onclick="setAuthMode('login')">Entrar</button>
+          <button type="button" id="tabRegister" onclick="setAuthMode('register')">Criar Conta</button>
+          <button type="button" id="tabRecover" onclick="setAuthMode('recover')">Recuperar Senha</button>
+        </div>
+
+        <form id="authForm" onsubmit="handleAuth(event)">
+          <label class="field" id="fieldAuthName" style="display:none">
+            <span>Nome completo *</span>
+            <input id="authName" placeholder="Ex.: Mariana Costa" autocomplete="name">
+          </label>
+          <label class="field">
+            <span>E-mail *</span>
+            <input id="authEmail" type="email" placeholder="voce@email.com" required autocomplete="email">
+          </label>
+          <label class="field" id="fieldAuthPhone" style="display:none">
+            <span>WhatsApp / Telefone</span>
+            <input id="authPhone" type="tel" placeholder="(61) 99999-9999" autocomplete="tel">
+          </label>
+          <label class="field" id="fieldAuthPass">
+            <span>Senha *</span>
+            <input id="authPassword" type="password" placeholder="Mínimo 6 caracteres" minlength="6" autocomplete="current-password">
+          </label>
+
+          <button class="btn btn-primary btn-block" id="authSubmit" type="submit" style="margin-top:12px">Entrar na Conta →</button>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== VIEW: CUSTOMER ACCOUNT ==================== -->
+  <section class="view" id="view-account">
+    <div class="wrap customer-shell">
+      <aside class="customer-nav">
+        <h3>MINHA CONTA</h3>
+        <button class="active" data-ctab="overview" onclick="customerTab('overview',this)">▦ Visão Geral</button>
+        <button data-ctab="orders" onclick="customerTab('orders',this)">📦 Meus Pedidos</button>
+        <button data-ctab="messages" onclick="customerTab('messages',this)">💬 Mensagens <span id="customerNavMsgBadge" class="admin-badge" style="display:none">0</span></button>
+        <button data-ctab="profile" onclick="customerTab('profile',this)">♙ Meus Dados</button>
+        <button onclick="logout()" style="color:var(--danger)">⇥ Sair da Conta</button>
+      </aside>
+      <div class="customer-panel" id="customerContent"></div>
+    </div>
+  </section>
+
+  <!-- ==================== VIEW: CUSTOMER CHAT ==================== -->
+  <section class="view" id="view-chat">
+    <div class="wrap" style="padding-top:24px;padding-bottom:80px">
+      <div class="page-head">
+        <div class="eyebrow">Atendimento Direto Cardare</div>
+        <h1>Converse com a Loja</h1>
+        <p>Envie dúvidas sobre cartas, pedidos ou retirada. As respostas da loja aparecem aqui em tempo real.</p>
+      </div>
+
+      <div class="chat-window">
+        <aside class="chat-threads">
+          <h3>Suas Conversas</h3>
+          <div id="customerThreadsList"></div>
+          <button class="btn btn-ghost btn-sm btn-block" style="margin-top:10px" onclick="startNewGeneralChat()">+ Nova dúvida geral</button>
+        </aside>
+
+        <div class="chat-main">
+          <div class="chat-top">
+            <div>Cardare TCG Shop <span style="color:var(--success)">● Online</span></div>
+            <span class="chat-context-pill" id="chatContextLabel">Atendimento Geral</span>
+          </div>
+          <div class="chat-history" id="customerChatHistory"></div>
+          <div class="chat-compose">
+            <input id="customerChatInput" placeholder="Digite sua mensagem para a loja..." onkeydown="if(event.key==='Enter')sendCustomerMessage()">
+            <button class="btn btn-primary" onclick="sendCustomerMessage()">Enviar →</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== VIEW: ABOUT ==================== -->
+  <section class="view" id="view-about">
+    <div class="wrap">
+      <div class="page-head">
+        <div class="eyebrow">Quem Somos</div>
+        <h1>Uma loja feita para quem ama TCG.</h1>
+        <p>Um lugar para jogar, encontrar outros jogadores, abrir seus packs e aumentar sua coleção!</p>
+      </div>
+
+      <div class="about-card" style="margin:20px 0 50px">
+        <div>
+          <div class="eyebrow">Nossa Comunidade</div>
+          <h2>Bem-vindo à Cardare TCG Shop!</h2>
+          <p>Localizada no Jardim Céu Azul, em Valparaíso de Goiás — GO, a Cardare TCG Shop é um espaço dedicado a jogos de cartas colecionáveis, jogadores competitivos, colecionadores e iniciantes.</p>
+          <p>Trabalhamos com cartas avulsas devidamente classificadas por condição e idioma, produtos selados originais, acessórios de proteção e atendimento próximo para ajudar você a montar seu deck ou completar sua pasta.</p>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:18px">
+            <button class="btn btn-primary" onclick="go('catalog')">Explorar Catálogo →</button>
+            <button class="btn btn-ghost" onclick="go('contact')">Ver Endereço e Contato</button>
+          </div>
+        </div>
+        <div class="mascot-badge">
+          <div id="aboutPageMascotSlot"></div>
+          <strong>CARDARE TCG SHOP<br><small style="color:var(--muted)">VALPARAÍSO DE GOIÁS — GO</small></strong>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== VIEW: CONTACT ==================== -->
+  <section class="view" id="view-contact">
+    <div class="wrap">
+      <div class="page-head">
+        <div class="eyebrow">Atendimento &amp; Localização</div>
+        <h1>Estamos por aqui.</h1>
+        <p>Venha nos visitar ou fale diretamente com nossa equipe pelo WhatsApp ou Chat.</p>
+      </div>
+
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:18px;margin:20px 0 60px">
+        <div class="admin-card" style="margin:0">
+          <h3>📍 Endereço &amp; Contatos Oficiais</h3>
+          <p style="font-size:14px;line-height:1.9;margin:14px 0">
+            <strong>Cardare TCG Shop — Jogos e Colecionáveis</strong><br>
+            📍 R. 61, Qd. 83, Lt. 27B, Sala 05<br>
+            Jd. Céu Azul, Valparaíso de Goiás — GO<br><br>
+            📞 WhatsApp: <strong>+55 (61) 9891-1356</strong><br>
+            ◎ Instagram: <strong>@cardaretcg</strong><br>
+            ✉ E-mail: <strong>contato@cardaretcg.com</strong>
+          </p>
+          <div style="display:flex;flex-direction:column;gap:10px">
+            <a class="btn btn-whatsapp btn-block" href="https://wa.me/556198911356" target="_blank" rel="noopener">💬 Chamar no WhatsApp</a>
+            <a class="btn btn-outline btn-block" href="https://www.google.com/maps/search/?api=1&query=R.+61+Qd.+83+Lt.+27B+Sala+05+Jd.+Ceu+Azul+Valparaiso+de+Goias" target="_blank" rel="noopener">🗺️ Abrir Rota no Google Maps</a>
+          </div>
+        </div>
+
+        <div class="admin-card" style="margin:0">
+          <h3>🏪 Retirada &amp; Atendimento</h3>
+          <p class="muted" style="font-size:14px;line-height:1.75;margin:14px 0">
+            <strong>Retirada na Loja:</strong> Grátis! Após a confirmação do pagamento, seu pedido fica separado na Sala 05 para retirada.<br><br>
+            <strong>Entrega Local &amp; Nacional:</strong> Enviamos para todo o Valparaíso/Entorno e para todo o Brasil com embalagem reforçada e toploader nas cartas de maior valor.
+          </p>
+          <button class="btn btn-primary btn-block" onclick="openProductChat(null)">💬 Abrir Chat Interno da Loja</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== VIEW: ADMIN PANEL ==================== -->
+  <section class="view" id="view-admin">
+    <div class="wrap">
+      <div class="admin-intro">
+        <div>
+          <div class="eyebrow">Painel Administrativo · Gestão Completa</div>
+          <h1>Painel da Loja Cardare</h1>
+          <p>Gerencie estoque, cadastre cartas via TCGdex, acompanhe pedidos e responda clientes em tempo real.</p>
+        </div>
+        <button class="btn btn-ghost btn-sm" onclick="openBackendConfigModal()">⚙️ Integração Supabase &amp; Render</button>
+      </div>
+
+      <div class="admin-layout">
+        <aside class="admin-sidebar">
+          <div class="admin-brand">
+            <span class="brand-symbol" id="adminSymbol"></span>
+            <div><strong>CARDARE ADMIN</strong><small>PAINEL DO LOJISTA</small></div>
+          </div>
+
+          <div class="admin-nav-label">Operação</div>
+          <button class="active" data-admin="overview" onclick="adminTab('overview')">▦ Visão Geral</button>
+          <button data-admin="orders" onclick="adminTab('orders')">📦 Pedidos <span class="admin-badge" id="pendingBadge">0</span></button>
+          <button data-admin="products" onclick="adminTab('products')">🃏 Produtos &amp; Estoque</button>
+          <button data-admin="interests" onclick="adminTab('interests')">🔔 Interesses <span class="admin-badge" id="interestBadge">0</span></button>
+          <button data-admin="messages" onclick="adminTab('messages')">💬 Caixa de Entrada <span class="admin-badge" id="messagesBadge">0</span></button>
+
+          <div class="admin-nav-label">Sistema</div>
+          <button onclick="openBackendConfigModal()">⚙️ Supabase &amp; Render</button>
+          <button onclick="go('home')">↗ Ver Vitrine da Loja</button>
+          <button onclick="logout()" style="color:#ff9aa5">⇥ Sair</button>
+        </aside>
+
+        <div class="admin-main" id="adminContent"></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- RODAPÉ -->
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="footer-grid">
+      <div>
+        <div class="footer-brand">CARDARE TCG SHOP</div>
+        <p>Jogos e Colecionáveis.<br>Um lugar para jogar, encontrar outros jogadores, abrir seus packs e aumentar sua coleção!</p>
+      </div>
+      <div>
+        <h4>Navegação</h4>
+        <button onclick="go('home')">Início</button>
+        <button onclick="go('catalog')">Catálogo de Produtos</button>
+        <button onclick="go('about')">Sobre a Cardare</button>
+        <button onclick="go('contact')">Contato &amp; Como Chegar</button>
+      </div>
+      <div>
+        <h4>Loja Física</h4>
+        <p>R. 61, Qd. 83, Lt. 27B, Sala 05<br>Jd. Céu Azul, Valparaíso de Goiás — GO<br>WhatsApp: +55 (61) 9891-1356<br>Instagram: @cardaretcg</p>
+      </div>
+      <div>
+        <h4>Área do Cliente</h4>
+        <button onclick="goAccountOrLogin()">Entrar / Criar Conta</button>
+        <button onclick="go('account')">Meus Pedidos</button>
+        <button onclick="openProductChat(null)">Chat com a Loja</button>
+      </div>
+    </div>
+    <div class="copyright">© 2026 Cardare TCG Shop — Jogos e Colecionáveis. Todos os direitos reservados.</div>
+  </div>
+</footer>
+
+<!-- BARRA INFERIOR FIXA NO CELULAR (4 DESTINOS PRINCIPAIS) -->
+<nav class="mobile-nav" aria-label="Navegação inferior mobile">
+  <button class="active" data-mobile="home" onclick="go('home')">
+    <span class="nav-icon">⌂</span>
+    <span>Início</span>
+  </button>
+  <button data-mobile="catalog" onclick="go('catalog')">
+    <span class="nav-icon">▦</span>
+    <span>Catálogo</span>
+  </button>
+  <button onclick="openCart()">
+    <span class="nav-icon">♧</span>
+    <span>Carrinho</span>
+    <span class="mobile-nav-badge" id="mobileCartCount">0</span>
+  </button>
+  <button data-mobile="account" onclick="goAccountOrLogin()">
+    <span class="nav-icon">♙</span>
+    <span id="mobileAccountLabel">Conta</span>
+    <span class="mobile-nav-badge" id="mobileMsgBadge" style="display:none">0</span>
+  </button>
+</nav>
+
+<!-- GAVETA DO CARRINHO -->
+<div class="drawer-backdrop" id="cartBackdrop" onclick="if(event.target===this)closeCart()">
+  <aside class="drawer" aria-label="Carrinho de compras">
+    <div class="modal-head">
+      <h2>🛒 Seu Carrinho</h2>
+      <button class="icon-btn" onclick="closeCart()" aria-label="Fechar carrinho">×</button>
+    </div>
+    <p class="muted" style="font-size:13px;margin:0">Estoque reservado na confirmação do pedido.</p>
+    <div class="cart-lines" id="cartLines"></div>
+    <div class="cart-summary">
+      <div style="display:flex;justify-content:space-between;font-size:13px;color:var(--muted)">
+        <span>Subtotal dos itens</span>
+        <span id="cartSubtotal">R$ 0,00</span>
+      </div>
+      <div class="cart-total">
+        <span>Total</span>
+        <span id="cartTotal">R$ 0,00</span>
+      </div>
+      <button class="btn btn-primary btn-block" onclick="startCheckout()">Finalizar Compra →</button>
+    </div>
+  </aside>
+</div>
+
+<!-- MODAL GERAL -->
+<div class="modal-backdrop" id="modalBackdrop" onclick="if(event.target===this)closeModal()">
+  <div class="modal" id="modalContent"></div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+/* ==========================================================================
+   CONFIGURAÇÃO DE PRODUÇÃO (SUPABASE + RENDER + MERCADO PAGO)
+   ========================================================================== */
+const DEFAULT_BACKEND_CONFIG = {
+  mode: 'local', // 'local' ou 'production'
+  supabaseUrl: '',
+  supabaseAnonKey: '',
+  renderApiUrl: ''
+};
+
+let backendConfig = JSON.parse(localStorage.getItem('cardare_backend_cfg') || 'null') || { ...DEFAULT_BACKEND_CONFIG };
+
+/* ==========================================================================
+   UTILITÁRIOS & MASCOTE SVG DA CARDARE (RAPOSA ROXA COM ESTRELA AMARELA)
+   ========================================================================== */
+const $ = id => document.getElementById(id);
+const fmt = n => Number(n || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+const escapeHtml = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+const mascotSVG = `
+<svg viewBox="0 0 220 220" role="img" aria-label="Mascote Raposa Roxa Cardare TCG Shop">
+  <!-- Cauda fofa roxa com ponta branca -->
+  <path d="M148 158 C188 155, 206 122, 192 94 C180 72, 152 84, 146 112 Z" fill="#5138ad"/>
+  <path d="M192 94 C185 80, 170 81, 162 93 C172 103, 184 106, 192 94 Z" fill="#fffefa"/>
+  <!-- Orelhas grandes pontudas -->
+  <path d="M62 86 L46 28 L94 60 Z" fill="#5138ad"/>
+  <path d="M65 78 L55 42 L84 62 Z" fill="#9a83f0"/>
+  <path d="M148 86 L164 28 L116 60 Z" fill="#5138ad"/>
+  <path d="M145 78 L155 42 L126 62 Z" fill="#9a83f0"/>
+  <!-- Corpo e Gola branca fofa -->
+  <ellipse cx="105" cy="156" rx="44" ry="38" fill="#5138ad"/>
+  <path d="M64 134 Q78 156 105 152 Q132 156 146 134 Q134 122 105 124 Q76 122 64 134 Z" fill="#fffefa"/>
+  <!-- Cabeça da raposa -->
+  <ellipse cx="105" cy="96" rx="52" ry="44" fill="#5138ad"/>
+  <!-- Bochechas claras -->
+  <path d="M55 102 Q76 128 105 126 Q134 128 155 102 Q144 136 105 138 Q66 136 55 102 Z" fill="#eeeaff"/>
+  <!-- Estrela amarela na testa -->
+  <path d="M105 60 L109 70 L120 71 L111 78 L114 88 L105 82 L96 88 L99 78 L90 71 L101 70 Z" fill="#f1e52b"/>
+  <!-- Olhos expressivos -->
+  <ellipse cx="83" cy="96" rx="10" ry="12" fill="#fffefa"/>
+  <circle cx="85" cy="96" r="6" fill="#211b38"/>
+  <circle cx="87" cy="93" r="2.5" fill="#fff"/>
+  <ellipse cx="127" cy="96" rx="10" ry="12" fill="#fffefa"/>
+  <circle cx="125" cy="96" r="6" fill="#211b38"/>
+  <circle cx="127" cy="93" r="2.5" fill="#fff"/>
+  <!-- Focinho e sorriso -->
+  <ellipse cx="105" cy="109" rx="5" ry="3.5" fill="#211b38"/>
+  <path d="M97 116 Q105 123 113 116" fill="none" stroke="#211b38" stroke-width="3" stroke-linecap="round"/>
+  <!-- Patinhas -->
+  <ellipse cx="82" cy="188" rx="13" ry="9" fill="#3b2688"/>
+  <ellipse cx="128" cy="188" rx="13" ry="9" fill="#3b2688"/>
+</svg>`;
+
+['brandSymbol', 'authSymbol', 'adminSymbol', 'heroMascotSlot', 'aboutMascotSlot', 'aboutPageMascotSlot'].forEach(id => {
+  if ($(id)) $(id).innerHTML = mascotSVG;
+});
+
+/* ==========================================================================
+   ESTADO INICIAL E DADOS PERSISTENTES
+   ========================================================================== */
+const seedProducts = [
+  {
+    id: 101,
+    name: 'Charizard ex — 125/197 (Obsidian Flames)',
+    category: 'Cartas avulsas',
+    game: 'Pokémon TCG',
+    price: 89.90,
+    stock: 2,
+    condition: 'Near Mint',
+    language: 'Português',
+    set: 'Obsidian Flames (OBF)',
+    cardNumber: '125/197',
+    rarity: 'Double Rare',
+    finish: 'Foil / Holográfica',
+    sku: 'PKM-OBF-125-PT',
+    description: 'Carta avulsa original em estado Near Mint (NM), armazenada em sleeve protetor desde a abertura do booster.',
+    tag: 'Destaque',
+    glyph: '🔥',
+    cover: 'linear-gradient(145deg,#4932a5,#e87a3e)',
+    imageUrl: '',
+    featured: true
+  },
+  {
+    id: 102,
+    name: 'Booster Avulso — Escarlate e Violeta: Fagulhas Impetuosas',
+    category: 'Boosters',
+    game: 'Pokémon TCG',
+    price: 24.90,
+    stock: 18,
+    condition: 'Lacrado',
+    language: 'Português',
+    set: 'Fagulhas Impetuosas',
+    cardNumber: '6 cartas',
+    rarity: 'Lacrado',
+    finish: 'Booster Oficial Copag',
+    sku: 'PKM-BST-FAG-PT',
+    description: 'Pacote booster lacrado oficial Copag contendo 6 cartas aleatórias da coleção.',
+    tag: 'Mais Vendido',
+    glyph: '⚡',
+    cover: 'linear-gradient(145deg,#402b8e,#f1e52b)',
+    imageUrl: '',
+    featured: true
+  },
+  {
+    id: 103,
+    name: 'Coleção Treinador Avançado (ETB) — Coroa Estelar',
+    category: 'Produtos lacrados',
+    game: 'Pokémon TCG',
+    price: 349.90,
+    stock: 3,
+    condition: 'Lacrado',
+    language: 'Português',
+    set: 'Coroa Estelar',
+    cardNumber: 'Box Completa',
+    rarity: 'Produto Selado',
+    finish: 'Lacrado de Fábrica',
+    sku: 'PKM-ETB-SCR-PT',
+    description: 'Acompanha boosters, carta promocional holográfica, sleeves temáticos, dados de dano e caixa organizadora.',
+    tag: 'Lacrado',
+    glyph: '👑',
+    cover: 'linear-gradient(145deg,#27204d,#8b68e8)',
+    imageUrl: '',
+    featured: true
+  },
+  {
+    id: 104,
+    name: 'Baralho Batalha de Liga — Gardevoir ex',
+    category: 'Decks',
+    game: 'Pokémon TCG',
+    price: 159.90,
+    stock: 4,
+    condition: 'Lacrado',
+    language: 'Português',
+    set: 'Batalha de Liga',
+    cardNumber: '60 cartas',
+    rarity: 'Deck Competitivo',
+    finish: 'Pronto para Jogar',
+    sku: 'PKM-DCK-GAR-PT',
+    description: 'Deck completo de 60 cartas pronto para torneios e ligas locais, acompanha deck box e acessórios.',
+    tag: 'Competitivo',
+    glyph: '🎴',
+    cover: 'linear-gradient(145deg,#5140ab,#d875b8)',
+    imageUrl: '',
+    featured: true
+  },
+  {
+    id: 105,
+    name: 'Deck Box Cardare Edition — Roxo & Amarelo (100+ cartas)',
+    category: 'Acessórios',
+    game: 'Acessórios TCG',
+    price: 49.90,
+    stock: 9,
+    condition: 'Lacrado',
+    language: 'Português',
+    set: 'Linha Acessórios',
+    cardNumber: '100+ Sleeved',
+    rarity: 'Acessório',
+    finish: 'Acabamento Fosco',
+    sku: 'ACC-DBX-CRD-01',
+    description: 'Deck box resistente com divisória interna, comporta até 100 cartas com double sleeve.',
+    tag: 'Exclusivo',
+    glyph: '🧰',
+    cover: 'linear-gradient(145deg,#5a3ea6,#f1e52b)',
+    imageUrl: '',
+    featured: false
+  },
+  {
+    id: 106,
+    name: 'Pacote 10 Códigos Digitais — Pokémon TCG Live',
+    category: 'Códigos digitais',
+    game: 'Pokémon TCG Live',
+    price: 12.90,
+    stock: 15,
+    condition: 'Lacrado',
+    language: 'Português',
+    set: 'Escarlate e Violeta',
+    cardNumber: '10 Códigos',
+    rarity: 'Digital',
+    finish: 'Envio no Chat do Pedido',
+    sku: 'DIG-TCGL-10X',
+    description: 'Receba 10 códigos para resgatar pacotes digitais no Pokémon TCG Live. Envio realizado diretamente pelo chat após aprovação do pagamento.',
+    tag: 'Digital',
+    glyph: '⌘',
+    cover: 'linear-gradient(145deg,#28254b,#6f68ad)',
+    imageUrl: '',
+    featured: false
+  },
+  {
+    id: 107,
+    name: 'Pikachu — 160/159 (Crown Zenith Secret Rare)',
+    category: 'Cartas avulsas',
+    game: 'Pokémon TCG',
+    price: 115.00,
+    stock: 0,
+    condition: 'Near Mint',
+    language: 'Inglês',
+    set: 'Crown Zenith',
+    cardNumber: '160/159',
+    rarity: 'Secret Rare',
+    finish: 'Full Art Holográfica',
+    sku: 'PKM-CRZ-160-EN',
+    description: 'Carta ilustrada especial em inglês. Atualmente esgotada — clique em "Tenho interesse" para solicitar reposição.',
+    tag: 'Esgotado',
+    glyph: '⚡',
+    cover: 'linear-gradient(145deg,#6246be,#f1e52b)',
+    imageUrl: '',
+    featured: false
+  }
+];
+
+const seedOrders = [
+  {
+    id: 'CD-1048',
+    customer: 'Mariana Costa',
+    email: 'cliente@cardaretcg.com',
+    date: '14/12/2026',
+    items: [{ productId: 101, name: 'Charizard ex — 125/197 (Obsidian Flames)', qty: 1, price: 89.90, condition: 'Near Mint', language: 'Português' }],
+    subtotal: 89.90,
+    shippingCost: 0,
+    deliveryMethod: 'Retirada na Loja (Valparaíso - GO)',
+    total: 89.90,
+    paymentStatus: 'Pago',
+    logisticStatus: 'Pronto para retirada',
+    paymentMethod: 'Pix (Mercado Pago)',
+    trackingCode: ''
+  },
+  {
+    id: 'CD-1047',
+    customer: 'Rafael Lima',
+    email: 'rafael@email.com',
+    date: '13/12/2026',
+    items: [{ productId: 102, name: 'Booster Avulso — Fagulhas Impetuosas', qty: 2, price: 24.90, condition: 'Lacrado', language: 'Português' }],
+    subtotal: 49.80,
+    shippingCost: 12.00,
+    deliveryMethod: 'Entrega Local (Valparaíso / Entorno)',
+    total: 61.80,
+    paymentStatus: 'Pago',
+    logisticStatus: 'Em preparação',
+    paymentMethod: 'Cartão de Crédito (Mercado Pago)',
+    trackingCode: ''
+  }
+];
+
+const seedConversations = [
+  {
+    id: 'conv-1',
+    customerName: 'Mariana Costa',
+    customerEmail: 'cliente@cardaretcg.com',
+    contextLabel: 'Pedido #CD-1048',
+    unreadByAdmin: 1,
+    unreadByCustomer: 0,
+    messages: [
+      { from: 'customer', text: 'Olá! Meu pedido #CD-1048 já está separado para retirada na Sala 05?', time: '14:20' },
+      { from: 'admin', text: 'Oi, Mariana! Já separamos seu Charizard ex no toploader. Pode retirar hoje até às 19h!', time: '14:23' },
+      { from: 'customer', text: 'Perfeito! Passo aí mais tarde, obrigada!', time: '14:25' }
+    ]
+  },
+  {
+    id: 'conv-2',
+    customerName: 'Rafael Lima',
+    customerEmail: 'rafael@email.com',
+    contextLabel: 'Atendimento Geral',
+    unreadByAdmin: 1,
+    unreadByCustomer: 0,
+    messages: [
+      { from: 'customer', text: 'Boa tarde! Vocês têm sleeves Dragon Shield Matte em estoque?', time: '16:10' }
+    ]
+  }
+];
+
+function loadLS(key, fallback) {
+  try {
+    const raw = localStorage.getItem(key);
+    return raw ? JSON.parse(raw) : JSON.parse(JSON.stringify(fallback));
+  } catch {
+    return JSON.parse(JSON.stringify(fallback));
+  }
+}
+
+let products = loadLS('cardare_v3_products', seedProducts);
+let orders = loadLS('cardare_v3_orders', seedOrders);
+let conversations = loadLS('cardare_v3_conversations', seedConversations);
+let interests = loadLS('cardare_v3_interests', [
+  { id: 1, productId: 107, productName: 'Pikachu — 160/159 (Crown Zenith Secret Rare)', customerName: 'Mariana Costa', customerEmail: 'cliente@cardaretcg.com', date: '14/12/2026', status: 'Pendente' }
+]);
+let stockLogs = loadLS('cardare_v3_stocklogs', [
+  { date: '14/12/2026 10:00', product: 'Charizard ex — 125/197', change: 'Estoque inicial: 2 un.', by: 'Admin' }
+]);
+let cart = loadLS('cardare_v3_cart', []);
+let favorites = new Set(loadLS('cardare_v3_favs', []));
+let currentUser = loadLS('cardare_v3_user', null);
+
+let selectedCategory = 'Todos';
+let currentProductId = null;
+let detailQty = 1;
+let authMode = 'login';
+let activeAdminTab = 'overview';
+let activeAdminConvId = conversations[0]?.id || null;
+let activeCustomerConvId = null;
+let toastTimer = null;
+
+function persistAll() {
+  try {
+    localStorage.setItem('cardare_v3_products', JSON.stringify(products));
+    localStorage.setItem('cardare_v3_orders', JSON.stringify(orders));
+    localStorage.setItem('cardare_v3_conversations', JSON.stringify(conversations));
+    localStorage.setItem('cardare_v3_interests', JSON.stringify(interests));
+    localStorage.setItem('cardare_v3_stocklogs', JSON.stringify(stockLogs));
+    localStorage.setItem('cardare_v3_cart', JSON.stringify(cart));
+    localStorage.setItem('cardare_v3_favs', JSON.stringify([...favorites]));
+    localStorage.setItem('cardare_v3_user', JSON.stringify(currentUser));
+  } catch (e) {
+    console.warn('Erro ao salvar no localStorage:', e);
+  }
+  updateBadges();
+}
+
+/* ==========================================================================
+   TEMA CLARO / ESCURO & NAVEGAÇÃO
+   ========================================================================== */
+function toggleTheme() {
+  const root = document.documentElement;
+  const next = root.dataset.theme === 'light' ? 'dark' : 'light';
+  root.dataset.theme = next;
+  localStorage.setItem('cardare_v3_theme', next);
+  $('themeButton').textContent = next === 'dark' ? '☀' : '☾';
+  document.querySelector('meta[name="theme-color"]').content = next === 'dark' ? '#201d31' : '#f1e52b';
+}
+
+function initTheme() {
+  const saved = localStorage.getItem('cardare_v3_theme') || 'light';
+  document.documentElement.dataset.theme = saved;
+  $('themeButton').textContent = saved === 'dark' ? '☀' : '☾';
+  document.querySelector('meta[name="theme-color"]').content = saved === 'dark' ? '#201d31' : '#f1e52b';
+}
+
+function go(viewName) {
+  document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+  const target = $('view-' + viewName);
+  if (!target) return;
+  target.classList.add('active');
+
+  document.querySelectorAll('[data-nav]').forEach(b => b.classList.toggle('active', b.dataset.nav === viewName));
+  document.querySelectorAll('[data-mobile]').forEach(b => {
+    const isAcc = viewName === 'account' || viewName === 'login' || viewName === 'admin' || viewName === 'chat';
+    b.classList.toggle('active', b.dataset.mobile === viewName || (b.dataset.mobile === 'account' && isAcc));
+  });
+
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+
+  if (viewName === 'home') renderHome();
+  if (viewName === 'catalog') renderCatalog();
+  if (viewName === 'account') {
+    if (!currentUser) { go('login'); return; }
+    customerTab('overview');
+  }
+  if (viewName === 'chat') {
+    if (!currentUser) {
+      toast('Entre rapidamente com 1 toque para usar o chat!');
+      go('login');
+      return;
+    }
+    renderCustomerChat();
+  }
+  if (viewName === 'admin') {
+    if (!currentUser || currentUser.role !== 'admin') {
+      toast('Acesso exclusivo para administrador da loja.');
+      go('login');
+      return;
+    }
+    renderAdmin();
+  }
+}
+
+function goAccountOrLogin() {
+  if (!currentUser) { go('login'); return; }
+  go(currentUser.role === 'admin' ? 'admin' : 'account');
+}
+
+function updateBadges() {
+  const totalCart = cart.reduce((acc, item) => acc + item.qty, 0);
+  $('cartCount').textContent = totalCart;
+  $('mobileCartCount').textContent = totalCart;
+
+  if (currentUser) {
+    $('headerAccountLabel').textContent = currentUser.role === 'admin' ? 'Painel Admin' : currentUser.name.split(' ')[0];
+    $('mobileAccountLabel').textContent = currentUser.role === 'admin' ? 'Admin' : 'Conta';
+  } else {
+    $('headerAccountLabel').textContent = 'Entrar';
+    $('mobileAccountLabel').textContent = 'Conta';
+  }
+
+  let unread = 0;
+  if (currentUser?.role === 'admin') {
+    unread = conversations.reduce((s, c) => s + (c.unreadByAdmin || 0), 0);
+  } else if (currentUser) {
+    unread = conversations
+      .filter(c => c.customerEmail === currentUser.email)
+      .reduce((s, c) => s + (c.unreadByCustomer || 0), 0);
+  }
+
+  $('headerMsgDot').style.display = unread > 0 ? 'grid' : 'none';
+  $('headerMsgDot').textContent = unread;
+  $('mobileMsgBadge').style.display = unread > 0 ? 'grid' : 'none';
+  $('mobileMsgBadge').textContent = unread;
+}
+
+/* ==========================================================================
+   BUSCA SINCRONIZADA (DESKTOP, MOBILE STRIP E CATÁLOGO)
+   ========================================================================== */
+function syncSearch(val) {
+  if ($('desktopSearchInput')) $('desktopSearchInput').value = val;
+  if ($('mobileSearchInput')) $('mobileSearchInput').value = val;
+  if ($('catalogSearch')) $('catalogSearch').value = val;
+  if ($('mobileSearchClear')) $('mobileSearchClear').style.display = val ? 'grid' : 'none';
+  renderCatalog();
+}
+
+function handleMobileSearch(val) {
+  syncSearch(val);
+  if (!$('view-catalog').classList.contains('active') && val.trim().length > 0) {
+    go('catalog');
+  }
+}
+
+function clearMobileSearch() {
+  syncSearch('');
+}
+
+/* ==========================================================================
+   VITRINE, CATÁLOGO E DETALHE DO PRODUTO
+   ========================================================================== */
+function renderProductCover(p) {
+  if (p.imageUrl) {
+    return `<img src="${escapeHtml(p.imageUrl)}" alt="${escapeHtml(p.name)}" loading="lazy" onerror="this.style.display='none';this.parentElement.textContent='${escapeHtml(p.glyph || '✦')}'">`;
+  }
+  return `<span>${escapeHtml(p.glyph || '✦')}</span>`;
+}
+
+function productCardHTML(p) {
+  const isFav = favorites.has(p.id);
+  const outOfStock = p.stock <= 0;
+  return `
+    <article class="product-card">
+      <div class="product-visual" style="--product-bg:${p.cover || 'linear-gradient(145deg,#eee8ff,#fff5a5)'}">
+        <span class="product-ribbon ${outOfStock ? 'soldout' : ''}">${outOfStock ? 'Esgotado' : escapeHtml(p.tag || p.category)}</span>
+        <button class="favorite-btn ${isFav ? 'active' : ''}" onclick="toggleFavorite(${p.id})" aria-label="Favoritar ${escapeHtml(p.name)}">${isFav ? '♥' : '♡'}</button>
+        <button class="product-cover-btn" onclick="openProduct(${p.id})" aria-label="Ver detalhes de ${escapeHtml(p.name)}">
+          <div class="product-cover" style="--cover:${p.cover || 'linear-gradient(145deg,#4932a5,#a993ed)'}">
+            ${renderProductCover(p)}
+          </div>
+        </button>
+      </div>
+      <div class="product-info">
+        <div class="product-category">${escapeHtml(p.category)}</div>
+        <button class="product-title-btn" onclick="openProduct(${p.id})">
+          <div class="product-name">${escapeHtml(p.name)}</div>
+        </button>
+        <div class="product-meta">${escapeHtml(p.condition)} • ${escapeHtml(p.language)}</div>
+        <div class="product-bottom">
+          <div class="product-price-row">
+            <span class="product-price">${fmt(p.price)}</span>
+            <span class="product-stock-pill ${outOfStock ? 'out' : ''}">${outOfStock ? 'Sem estoque' : `${p.stock} un.`}</span>
+          </div>
+          ${outOfStock
+            ? `<button class="btn btn-brand btn-card-add" onclick="openProduct(${p.id})">🔔 Avise-me</button>`
+            : `<button class="btn btn-primary btn-card-add" onclick="addToCart(${p.id}, 1)">+ Adicionar</button>`
+          }
+        </div>
+      </div>
+    </article>`;
+}
+
+function renderHome() {
+  const featured = products.filter(p => p.featured && p.stock > 0).slice(0, 4);
+  const list = featured.length ? featured : products.slice(0, 4);
+  $('featuredGrid').innerHTML = list.map(productCardHTML).join('');
+}
+
+function selectCategory(cat) {
+  selectedCategory = cat;
+  document.querySelectorAll('.filter-chip').forEach(btn => {
+    btn.classList.toggle('active', btn.dataset.cat === cat);
+  });
+  if (!$('view-catalog').classList.contains('active')) {
+    go('catalog');
+  } else {
+    renderCatalog();
+  }
+}
+
+function clearFilters() {
+  selectedCategory = 'Todos';
+  syncSearch('');
+  if ($('catalogSort')) $('catalogSort').value = 'featured';
+  if ($('filterOnlyStock')) $('filterOnlyStock').checked = false;
+  document.querySelectorAll('.cond-check, .lang-check').forEach(cb => cb.checked = false);
+  document.querySelectorAll('.filter-chip').forEach(btn => {
+    btn.classList.toggle('active', btn.dataset.cat === 'Todos');
+  });
+  renderCatalog();
+}
+
+function renderCatalog() {
+  const q = ($('catalogSearch')?.value || '').toLowerCase().trim();
+  const onlyStock = $('filterOnlyStock')?.checked || false;
+  const conds = [...document.querySelectorAll('.cond-check:checked')].map(c => c.value);
+  const langs = [...document.querySelectorAll('.lang-check:checked')].map(c => c.value);
+  const sort = $('catalogSort')?.value || 'featured';
+
+  let list = products.filter(p => {
+    if (selectedCategory !== 'Todos' && p.category !== selectedCategory) return false;
+    if (onlyStock && p.stock <= 0) return false;
+    if (conds.length && !conds.includes(p.condition)) return false;
+    if (langs.length && !langs.includes(p.language)) return false;
+    if (q) {
+      const hay = [p.name, p.category, p.set, p.cardNumber, p.sku, p.rarity, p.description].join(' ').toLowerCase();
+      if (!hay.includes(q)) return false;
+    }
+    return true;
+  });
+
+  if (sort === 'low') list.sort((a, b) => a.price - b.price);
+  if (sort === 'high') list.sort((a, b) => b.price - a.price);
+  if (sort === 'az') list.sort((a, b) => a.name.localeCompare(b.name));
+
+  $('catalogCount').textContent = `${list.length} produto(s) encontrado(s)`;
+  $('catalogGrid').innerHTML = list.length
+    ? list.map(productCardHTML).join('')
+    : `<div class="empty-state" style="grid-column:1/-1">
+        <div style="font-size:32px">⌕</div>
+        <strong>Nenhum produto encontrado</strong>
+        <p>Tente remover alguns filtros ou buscar pelo nome da carta ou coleção.</p>
+        <button class="btn btn-primary btn-sm" style="margin-top:12px" onclick="clearFilters()">Limpar todos os filtros</button>
+      </div>`;
+
+  // Chips ativos
+  const chips = [];
+  if (selectedCategory !== 'Todos') chips.push(`<span class="applied-chip">Categoria: ${escapeHtml(selectedCategory)} <button onclick="selectCategory('Todos')">×</button></span>`);
+  if (q) chips.push(`<span class="applied-chip">Busca: "${escapeHtml(q)}" <button onclick="syncSearch('')">×</button></span>`);
+  if (onlyStock) chips.push(`<span class="applied-chip">Em estoque <button onclick="$('filterOnlyStock').checked=false;renderCatalog()">×</button></span>`);
+  $('appliedFilters').innerHTML = chips.join('');
+}
+
+function openMobileFilterModal() {
+  const onlyStock = $('filterOnlyStock')?.checked || false;
+  const activeConds = [...document.querySelectorAll('.cond-check:checked')].map(c => c.value);
+  const activeLangs = [...document.querySelectorAll('.lang-check:checked')].map(c => c.value);
+
+  openModal(`
+    <div class="modal-head">
+      <h2>⚙ Filtrar Catálogo</h2>
+      <button class="icon-btn" onclick="closeModal()">×</button>
+    </div>
+    <div class="filter-group" style="border-top:0">
+      <strong>Disponibilidade</strong>
+      <label><input type="checkbox" id="mFilterStock" ${onlyStock ? 'checked' : ''}> Apenas em estoque</label>
+    </div>
+    <div class="filter-group">
+      <strong>Condição</strong>
+      ${['Near Mint', 'Excellent', 'Lightly Played', 'Lacrado'].map(c => `
+        <label><input type="checkbox" class="m-cond-check" value="${c}" ${activeConds.includes(c) ? 'checked' : ''}> ${c}</label>
+      `).join('')}
+    </div>
+    <div class="filter-group">
+      <strong>Idioma</strong>
+      ${['Português', 'Inglês', 'Japonês'].map(l => `
+        <label><input type="checkbox" class="m-lang-check" value="${l}" ${activeLangs.includes(l) ? 'checked' : ''}> ${l}</label>
+      `).join('')}
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-outline" onclick="clearFilters();closeModal()">Limpar Tudo</button>
+      <button class="btn btn-primary" onclick="applyMobileFilters()">Aplicar Filtros</button>
+    </div>
+  `);
+}
+
+function applyMobileFilters() {
+  $('filterOnlyStock').checked = $('mFilterStock').checked;
+  const mConds = [...document.querySelectorAll('.m-cond-check:checked')].map(c => c.value);
+  const mLangs = [...document.querySelectorAll('.m-lang-check:checked')].map(c => c.value);
+  document.querySelectorAll('.cond-check').forEach(cb => cb.checked = mConds.includes(cb.value));
+  document.querySelectorAll('.lang-check').forEach(cb => cb.checked = mLangs.includes(cb.value));
+  closeModal();
+  renderCatalog();
+}
+
+function openProduct(id) {
+  const p = products.find(x => x.id === id);
+  if (!p) return;
+  currentProductId = id;
+  detailQty = 1;
+
+  $('crumbName').textContent = p.name;
+  $('detailCategory').textContent = `${p.category} • ${p.game || 'Pokémon TCG'}`;
+  $('detailName').textContent = p.name;
+  $('detailPrice').textContent = fmt(p.price);
+  $('detailDescription').textContent = p.description || 'Produto conferido pela equipe Cardare TCG Shop.';
+  $('detailCondition').textContent = p.condition || 'Não informado';
+  $('detailLanguage').textContent = p.language || 'Português';
+  $('detailSet').textContent = p.set || '—';
+  $('detailNumberRarity').textContent = [p.cardNumber, p.rarity].filter(Boolean).join(' • ') || '—';
+  $('detailFinish').textContent = p.finish || 'Padrão';
+  $('detailQtyText').textContent = p.stock > 0 ? `${p.stock} unidade(s) disponível(is)` : 'Esgotado';
+  $('detailQtyPick').textContent = detailQty;
+
+  $('detailCover').innerHTML = renderProductCover(p);
+  $('detailCover').style.background = p.cover || 'linear-gradient(145deg,#4932a5,#a993ed)';
+  $('detailFavBtn').textContent = favorites.has(p.id) ? '♥' : '♡';
+
+  const stockBadge = $('detailStockBadge');
+  if (p.stock > 0) {
+    stockBadge.className = 'stock-badge in';
+    stockBadge.textContent = p.stock === 1 ? '● Última unidade disponível!' : `● Em estoque (${p.stock} disponíveis)`;
+    $('detailPurchaseControls').style.display = 'block';
+    $('detailSoldOutControls').style.display = 'none';
+  } else {
+    stockBadge.className = 'stock-badge out';
+    stockBadge.textContent = '● Produto Esgotado';
+    $('detailPurchaseControls').style.display = 'none';
+    $('detailSoldOutControls').style.display = 'block';
+  }
+
+  go('product');
+}
+
+function changeDetailQty(delta) {
+  const p = products.find(x => x.id === currentProductId);
+  if (!p) return;
+  detailQty = Math.max(1, Math.min(p.stock || 1, detailQty + delta));
+  $('detailQtyPick').textContent = detailQty;
+}
+
+function addDetailToCart() {
+  if (currentProductId) addToCart(currentProductId, detailQty);
+}
+
+function toggleFavorite(id) {
+  if (favorites.has(id)) {
+    favorites.delete(id);
+    toast('Removido dos favoritos.');
+  } else {
+    favorites.add(id);
+    toast('Salvo nos seus favoritos!');
+  }
+  persistAll();
+  if ($('view-home').classList.contains('active')) renderHome();
+  if ($('view-catalog').classList.contains('active')) renderCatalog();
+  if ($('view-product').classList.contains('active') && $('detailFavBtn')) {
+    $('detailFavBtn').textContent = favorites.has(id) ? '♥' : '♡';
+  }
+}
+
+function registerProductInterest(productId) {
+  const p = products.find(x => x.id === productId);
+  if (!p) return;
+
+  if (!currentUser) {
+    toast('Entre na sua conta (1 toque) para registrar interesse!');
+    go('login');
+    return;
+  }
+
+  const already = interests.some(i => i.productId === productId && i.customerEmail === currentUser.email && i.status === 'Pendente');
+  if (already) {
+    toast('Você já registrou interesse neste item! A loja já foi notificada.');
+    return;
+  }
+
+  interests.unshift({
+    id: Date.now(),
+    productId: p.id,
+    productName: p.name,
+    customerName: currentUser.name,
+    customerEmail: currentUser.email,
+    date: new Date().toLocaleDateString('pt-BR'),
+    status: 'Pendente'
+  });
+  persistAll();
+  toast('🔔 Interesse registrado! O painel da loja recebeu sua solicitação.');
+}
+
+/* ==========================================================================
+   CARRINHO E CHECKOUT COMPLETO (MERCADO PAGO + FRETE + BAIXA ATÔMICA)
+   ========================================================================== */
+function addToCart(id, qty = 1) {
+  const p = products.find(x => x.id === id);
+  if (!p || p.stock <= 0) {
+    toast('Produto sem estoque no momento.');
+    return;
+  }
+  const line = cart.find(x => x.id === id);
+  const currentInCart = line ? line.qty : 0;
+  const available = p.stock - currentInCart;
+  if (available <= 0) {
+    toast(`Você já adicionou todo o estoque disponível (${p.stock} un.).`);
+    return;
+  }
+  const toAdd = Math.min(qty, available);
+  if (line) line.qty += toAdd;
+  else cart.push({ id, qty: toAdd });
+
+  persistAll();
+  renderCart();
+  toast(`✅ "${p.name}" adicionado ao carrinho!`);
+}
+
+function updateCartQty(id, delta) {
+  const line = cart.find(x => x.id === id);
+  const p = products.find(x => x.id === id);
+  if (!line || !p) return;
+
+  const next = line.qty + delta;
+  if (next <= 0) {
+    cart = cart.filter(x => x.id !== id);
+  } else if (next > p.stock) {
+    toast(`Estoque máximo disponível: ${p.stock} unidade(s).`);
+    return;
+  } else {
+    line.qty = next;
+  }
+  persistAll();
+  renderCart();
+}
+
+function removeCart(id) {
+  cart = cart.filter(x => x.id !== id);
+  persistAll();
+  renderCart();
+}
+
+function renderCart() {
+  const subtotal = cart.reduce((sum, item) => {
+    const p = products.find(x => x.id === item.id);
+    return sum + (p ? p.price * item.qty : 0);
+  }, 0);
+
+  $('cartSubtotal').textContent = fmt(subtotal);
+  $('cartTotal').textContent = fmt(subtotal);
+
+  if (!cart.length) {
+    $('cartLines').innerHTML = `
+      <div class="empty-state">
+        <div style="font-size:34px">♧</div>
+        <strong>Seu carrinho está vazio</strong>
+        <p>Explore nossas cartas avulsas, boosters e acessórios!</p>
+        <button class="btn btn-primary btn-sm" style="margin-top:12px" onclick="closeCart();go('catalog')">Ver Catálogo →</button>
+      </div>`;
+    return;
+  }
+
+  $('cartLines').innerHTML = cart.map(item => {
+    const p = products.find(x => x.id === item.id);
+    if (!p) return '';
+    return `
+      <div class="cart-line">
+        <div class="cart-mini">${renderProductCover(p)}</div>
+        <div class="cart-line-info">
+          <strong>${escapeHtml(p.name)}</strong>
+          <small>${escapeHtml(p.condition)} • ${fmt(p.price)} cada</small>
+          <div class="line-controls">
+            <button onclick="updateCartQty(${p.id}, -1)" aria-label="Diminuir">−</button>
+            <strong style="font-size:14px;min-width:22px;text-align:center">${item.qty}</strong>
+            <button onclick="updateCartQty(${p.id}, 1)" aria-label="Aumentar">+</button>
+            <button style="margin-left:auto;background:var(--danger-bg);color:var(--danger)" onclick="removeCart(${p.id})" aria-label="Remover">🗑</button>
+          </div>
+        </div>
+        <strong style="font-size:14px">${fmt(p.price * item.qty)}</strong>
+      </div>`;
+  }).join('');
+}
+
+function openCart() {
+  renderCart();
+  $('cartBackdrop').classList.add('open');
+}
+function closeCart() {
+  $('cartBackdrop').classList.remove('open');
+}
+
+function startCheckout() {
+  if (!cart.length) {
+    toast('Adicione pelo menos 1 produto ao carrinho.');
+    return;
+  }
+  if (!currentUser) {
+    closeCart();
+    toast('Faça login (ou use o acesso rápido de 1 toque) para finalizar seu pedido.');
+    go('login');
+    return;
+  }
+
+  closeCart();
+  const subtotal = cart.reduce((sum, item) => {
+    const p = products.find(x => x.id === item.id);
+    return sum + (p ? p.price * item.qty : 0);
+  }, 0);
+
+  openModal(`
+    <div class="modal-head">
+      <h2>💳 Finalizar Pedido</h2>
+      <button class="icon-btn" onclick="closeModal()">×</button>
+    </div>
+
+    <div class="role-note" style="background:var(--info-bg);border-color:var(--purple-2)">
+      🔒 <strong>Checkout Seguro Cardare + Mercado Pago:</strong> Os preços e o estoque são validados antes de gerar o pagamento.
+    </div>
+
+    <label class="field">
+      <span>Nome completo do comprador *</span>
+      <input id="chkName" value="${escapeHtml(currentUser.name)}" required>
+    </label>
+    <label class="field">
+      <span>E-mail para acompanhamento *</span>
+      <input id="chkEmail" type="email" value="${escapeHtml(currentUser.email)}" required>
+    </label>
+
+    <label class="field">
+      <span>Modalidade de Entrega / Retirada *</span>
+      <select id="chkShipping" onchange="updateCheckoutTotal(${subtotal})">
+        <option value="0" data-label="Retirada na Loja (Valparaíso - GO)">🏪 Retirada na Loja — Grátis (R. 61, Jd. Céu Azul)</option>
+        <option value="12" data-label="Entrega Local (Valparaíso / Entorno)">🛵 Entrega Local Valparaíso / Entorno — R$ 12,00</option>
+        <option value="24.90" data-label="Envio Nacional (Correios / Transportadora)">📦 Envio Nacional (Todo o Brasil) — R$ 24,90</option>
+      </select>
+    </label>
+
+    <div id="chkAddressWrap" style="display:none">
+      <label class="field">
+        <span>CEP e Endereço completo para entrega *</span>
+        <input id="chkAddress" placeholder="Ex.: CEP 72870-000, Rua X, Quadra Y, Casa Z...">
+      </label>
+    </div>
+
+    <label class="field">
+      <span>Forma de Pagamento (Mercado Pago) *</span>
+      <select id="chkPayment">
+        <option value="Pix (Mercado Pago)">⚡ Pix — Aprovação imediata</option>
+        <option value="Cartão de Crédito (Mercado Pago)">💳 Cartão de Crédito</option>
+        <option value="Cartão de Débito (Mercado Pago)">💳 Cartão de Débito</option>
+      </select>
+    </label>
+
+    <div class="spec" style="margin-top:16px">
+      <div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:6px">
+        <span>Subtotal (${cart.reduce((s, i) => s + i.qty, 0)} itens):</span>
+        <strong>${fmt(subtotal)}</strong>
+      </div>
+      <div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:8px">
+        <span>Frete / Entrega:</span>
+        <strong id="chkShippingDisplay">Grátis</strong>
+      </div>
+      <div style="display:flex;justify-content:space-between;font:900 20px Manrope,sans-serif;border-top:1px solid var(--line);padding-top:8px">
+        <span>Total a Pagar:</span>
+        <span style="color:var(--purple-2)" id="chkTotalDisplay">${fmt(subtotal)}</span>
+      </div>
+    </div>
+
+    <div class="modal-actions">
+      <button type="button" class="btn btn-outline" onclick="closeModal()">Cancelar</button>
+      <button type="button" class="btn btn-primary" onclick="confirmOrder(${subtotal})">Confirmar e Pagar →</button>
+    </div>
+  `);
+}
+
+function updateCheckoutTotal(subtotal) {
+  const sel = $('chkShipping');
+  const shipVal = Number(sel.value || 0);
+  $('chkAddressWrap').style.display = shipVal > 0 ? 'block' : 'none';
+  $('chkShippingDisplay').textContent = shipVal === 0 ? 'Grátis' : fmt(shipVal);
+  $('chkTotalDisplay').textContent = fmt(subtotal + shipVal);
+}
+
+function confirmOrder(subtotal) {
+  const name = $('chkName').value.trim();
+  const email = $('chkEmail').value.trim();
+  const shipSel = $('chkShipping');
+  const shipVal = Number(shipSel.value || 0);
+  const shipLabel = shipSel.options[shipSel.selectedIndex].dataset.label;
+  const address = $('chkAddress')?.value.trim() || '';
+  const paymentMethod = $('chkPayment').value;
+
+  if (!name || !email) {
+    toast('Preencha nome e e-mail.');
+    return;
+  }
+  if (shipVal > 0 && !address) {
+    toast('Informe o endereço completo para entrega.');
+    return;
+  }
+
+  // Revalidação atômica de estoque antes de concluir
+  for (const item of cart) {
+    const p = products.find(x => x.id === item.id);
+    if (!p || p.stock < item.qty) {
+      toast(`Estoque insuficiente para "${p ? p.name : 'item'}". Revise o carrinho.`);
+      return;
+    }
+  }
+
+  const snapshotItems = cart.map(item => {
+    const p = products.find(x => x.id === item.id);
+    p.stock -= item.qty;
+    stockLogs.unshift({
+      date: new Date().toLocaleString('pt-BR'),
+      product: p.name,
+      change: `-${item.qty} un. (Venda online)`,
+      by: 'Checkout Sistema'
+    });
+    return {
+      productId: p.id,
+      name: p.name,
+      qty: item.qty,
+      price: p.price,
+      condition: p.condition,
+      language: p.language
+    };
+  });
+
+  const isPix = paymentMethod.includes('Pix');
+  const newOrder = {
+    id: 'CD-' + (1050 + orders.length),
+    customer: name,
+    email,
+    date: new Date().toLocaleDateString('pt-BR'),
+    items: snapshotItems,
+    subtotal,
+    shippingCost: shipVal,
+    deliveryMethod: shipVal > 0 ? `${shipLabel} — ${address}` : shipLabel,
+    total: subtotal + shipVal,
+    paymentStatus: isPix ? 'Pago' : 'Aguardando pagamento',
+    logisticStatus: isPix ? 'Em preparação' : 'Aguardando pagamento',
+    paymentMethod,
+    trackingCode: ''
+  };
+
+  orders.unshift(newOrder);
+  cart = [];
+  persistAll();
+  renderCart();
+  renderHome();
+  closeModal();
+
+  toast(`🎉 Pedido #${newOrder.id} realizado com sucesso!`);
+  go('account');
+  customerTab('orders');
+}
+
+/* ==========================================================================
+   AUTENTICAÇÃO E ÁREA DO CLIENTE
+   ========================================================================== */
+function setAuthMode(mode) {
+  authMode = mode;
+  $('tabLogin').classList.toggle('active', mode === 'login');
+  $('tabRegister').classList.toggle('active', mode === 'register');
+  $('tabRecover').classList.toggle('active', mode === 'recover');
+
+  $('fieldAuthName').style.display = mode === 'register' ? 'block' : 'none';
+  $('fieldAuthPhone').style.display = mode === 'register' ? 'block' : 'none';
+  $('fieldAuthPass').style.display = mode === 'recover' ? 'none' : 'block';
+
+  if (mode === 'login') {
+    $('authTitle').textContent = 'Entre na sua conta.';
+    $('authSubtitle').textContent = 'Acompanhe seus pedidos, converse com a loja e finalize suas compras.';
+    $('authSubmit').textContent = 'Entrar na Conta →';
+  } else if (mode === 'register') {
+    $('authTitle').textContent = 'Crie sua conta Cardare.';
+    $('authSubtitle').textContent = 'Cadastre-se gratuitamente para comprar cartas e falar com a loja.';
+    $('authSubmit').textContent = 'Criar Conta Grátis →';
+  } else {
+    $('authTitle').textContent = 'Recuperar Senha.';
+    $('authSubtitle').textContent = 'Informe seu e-mail cadastrado para receber o link de redefinição.';
+    $('authSubmit').textContent = 'Enviar Link de Recuperação →';
+  }
+}
+
+function quickLogin(role) {
+  if (role === 'admin') {
+    currentUser = {
+      name: 'Administrador Cardare',
+      email: 'contato@cardaretcg.com',
+      phone: '(61) 9891-1356',
+      role: 'admin'
+    };
+    persistAll();
+    toast('🛡️ Conectado como Administrador da Loja!');
+    go('admin');
+  } else {
+    currentUser = {
+      name: 'Mariana Costa',
+      email: 'cliente@cardaretcg.com',
+      phone: '(61) 99876-5432',
+      role: 'customer'
+    };
+    persistAll();
+    toast('⚡ Conectado como Cliente Teste (Mariana Costa)!');
+    go('account');
+  }
+}
+
+function handleAuth(e) {
+  e.preventDefault();
+  const email = $('authEmail').value.trim();
+  const pass = $('authPassword').value;
+
+  if (authMode === 'recover') {
+    toast(`✉ Instruções de recuperação enviadas para ${email}!`);
+    setAuthMode('login');
+    return;
+  }
+
+  if (pass.length < 6) {
+    toast('A senha precisa ter no mínimo 6 caracteres.');
+    return;
+  }
+
+  if (authMode === 'register') {
+    const name = $('authName').value.trim();
+    const phone = $('authPhone').value.trim();
+    if (!name) {
+      toast('Por favor, informe seu nome completo.');
+      return;
+    }
+    currentUser = { name, email, phone, role: 'customer' };
+    persistAll();
+    toast(`🎉 Bem-vindo(a), ${name}!`);
+    go('account');
+  } else {
+    const isAdmin = email.toLowerCase() === 'contato@cardaretcg.com' || email.toLowerCase().includes('admin');
+    currentUser = {
+      name: isAdmin ? 'Administrador Cardare' : email.split('@')[0],
+      email,
+      phone: '(61) 9891-1356',
+      role: isAdmin ? 'admin' : 'customer'
+    };
+    persistAll();
+    toast('Sessão iniciada com sucesso!');
+    go(isAdmin ? 'admin' : 'account');
+  }
+}
+
+function logout() {
+  currentUser = null;
+  persistAll();
+  toast('Você saiu da sua conta.');
+  go('home');
+}
+
+function customerTab(tab, btnEl) {
+  document.querySelectorAll('.customer-nav button').forEach(b => b.classList.remove('active'));
+  if (btnEl) btnEl.classList.add('active');
+  else {
+    const match = document.querySelector(`.customer-nav button[data-ctab="${tab}"]`);
+    if (match) match.classList.add('active');
+  }
+
+  const root = $('customerContent');
+  if (!root || !currentUser) return;
+
+  const myOrders = orders.filter(o => o.email === currentUser.email);
+  const myConvs = conversations.filter(c => c.customerEmail === currentUser.email);
+  const unreadMsgs = myConvs.reduce((s, c) => s + (c.unreadByCustomer || 0), 0);
+
+  if (tab === 'overview') {
+    root.innerHTML = `
+      <h2>Olá, ${escapeHtml(currentUser.name)}! 👋</h2>
+      <p class="muted" style="font-size:14px">Acompanhe seus pedidos, suas conversas e seus dados na Cardare TCG Shop.</p>
+      <div class="metric-grid">
+        <div class="metric"><small>Total de Pedidos</small><strong>${myOrders.length}</strong></div>
+        <div class="metric"><small>Em Andamento</small><strong>${myOrders.filter(o => o.logisticStatus !== 'Concluído').length}</strong></div>
+        <div class="metric"><small>Mensagens Não Lidas</small><strong>${unreadMsgs}</strong></div>
+      </div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap">
+        <button class="btn btn-primary" onclick="customerTab('orders')">📦 Ver Meus Pedidos</button>
+        <button class="btn btn-brand" onclick="go('chat')">💬 Abrir Chat com a Loja</button>
+      </div>`;
+  } else if (tab === 'orders') {
+    root.innerHTML = `
+      <h2>Meus Pedidos</h2>
+      <p class="muted" style="font-size:14px;margin-bottom:16px">Acompanhe separadamente o status do pagamento e o andamento da separação/entrega.</p>
+      ${myOrders.length ? myOrders.map(o => `
+        <div class="admin-card" style="margin-top:12px">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
+            <strong style="font-size:16px">Pedido #${escapeHtml(o.id)} <span class="muted" style="font-weight:500;font-size:12px">• ${o.date}</span></strong>
+            <div style="display:flex;gap:6px;flex-wrap:wrap">
+              <span class="status ${o.paymentStatus === 'Pago' ? 'paid' : 'pending'}">Pagamento: ${escapeHtml(o.paymentStatus)}</span>
+              <span class="status ${o.logisticStatus === 'Pronto para retirada' || o.logisticStatus === 'Enviado' || o.logisticStatus === 'Concluído' ? 'shipped' : 'pending'}">Logística: ${escapeHtml(o.logisticStatus)}</span>
+            </div>
+          </div>
+          <p style="font-size:13px;margin:10px 0">${o.items.map(i => `<strong>${i.qty}×</strong> ${escapeHtml(i.name)} (${escapeHtml(i.condition)})`).join('<br>')}</p>
+          <p class="muted" style="font-size:12px;margin:6px 0">📍 ${escapeHtml(o.deliveryMethod)} • 💳 ${escapeHtml(o.paymentMethod)}${o.trackingCode ? ` • 🚚 Rastreio: <strong>${escapeHtml(o.trackingCode)}</strong>` : ''}</p>
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:12px;padding-top:12px;border-top:1px solid var(--line);flex-wrap:wrap">
+            <strong style="font-size:18px;color:var(--purple-2)">Total: ${fmt(o.total)}</strong>
+            <button class="btn btn-ghost btn-sm" onclick="openOrderChat('${escapeHtml(o.id)}')">💬 Conversar sobre este pedido</button>
+          </div>
+        </div>
+      `).join('') : '<div class="empty-state"><strong>Você ainda não fez pedidos</strong><p>Explore nosso catálogo de cartas e lacrados!</p><button class="btn btn-primary btn-sm" style="margin-top:10px" onclick="go(\'catalog\')">Ir para o Catálogo</button></div>'}`;
+  } else if (tab === 'messages') {
+    go('chat');
+  } else if (tab === 'profile') {
+    root.innerHTML = `
+      <h2>Meus Dados</h2>
+      <p class="muted" style="font-size:14px">Informações usadas para seus pedidos e retirada na loja.</p>
+      <form onsubmit="saveCustomerProfile(event)" style="max-width:460px">
+        <label class="field"><span>Nome completo</span><input id="profName" value="${escapeHtml(currentUser.name)}" required></label>
+        <label class="field"><span>E-mail</span><input value="${escapeHtml(currentUser.email)}" readonly></label>
+        <label class="field"><span>WhatsApp / Telefone</span><input id="profPhone" value="${escapeHtml(currentUser.phone || '')}" placeholder="(61) 99999-9999"></label>
+        <button class="btn btn-primary" type="submit">Salvar Alterações</button>
+      </form>`;
+  }
+}
+
+function saveCustomerProfile(e) {
+  e.preventDefault();
+  currentUser.name = $('profName').value.trim();
+  currentUser.phone = $('profPhone').value.trim();
+  persistAll();
+  toast('✅ Dados atualizados com sucesso!');
+}
+
+/* ==========================================================================
+   CHAT BIDIRECIONAL EM TEMPO REAL (CLIENTE <-> LOJA)
+   ========================================================================== */
+function getOrCreateConversation(contextLabel = 'Atendimento Geral') {
+  const email = currentUser.email;
+  let conv = conversations.find(c => c.customerEmail === email && c.contextLabel === contextLabel);
+  if (!conv) {
+    conv = {
+      id: 'conv-' + Date.now(),
+      customerName: currentUser.name,
+      customerEmail: email,
+      contextLabel,
+      unreadByAdmin: 0,
+      unreadByCustomer: 0,
+      messages: [
+        { from: 'admin', text: `Olá, ${currentUser.name}! Como podemos ajudar sobre "${contextLabel}"?`, time: nowTime() }
+      ]
+    };
+    conversations.unshift(conv);
+    persistAll();
+  }
+  activeCustomerConvId = conv.id;
+  return conv;
+}
+
+function nowTime() {
+  return new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+}
+
+function openProductChat(productId) {
+  if (!currentUser) {
+    toast('Entre rapidamente com 1 toque para conversar com a loja!');
+    go('login');
+    return;
+  }
+  const p = productId ? products.find(x => x.id === productId) : null;
+  const label = p ? `Produto: ${p.name}` : 'Atendimento Geral';
+  getOrCreateConversation(label);
+  go('chat');
+}
+
+function openOrderChat(orderId) {
+  if (!currentUser) { go('login'); return; }
+  getOrCreateConversation(`Pedido #${orderId}`);
+  go('chat');
+}
+
+function startNewGeneralChat() {
+  getOrCreateConversation('Atendimento Geral');
+  renderCustomerChat();
+}
+
+function renderCustomerChat() {
+  if (!currentUser) return;
+  const myConvs = conversations.filter(c => c.customerEmail === currentUser.email);
+  if (!myConvs.length) {
+    getOrCreateConversation('Atendimento Geral');
+  }
+  const updatedConvs = conversations.filter(c => c.customerEmail === currentUser.email);
+  const currentConv = updatedConvs.find(c => c.id === activeCustomerConvId) || updatedConvs[0];
+  activeCustomerConvId = currentConv.id;
+  currentConv.unreadByCustomer = 0;
+  persistAll();
+
+  $('customerThreadsList').innerHTML = updatedConvs.map(c => `
+    <div class="thread-card" style="cursor:pointer;border:2px solid ${c.id === currentConv.id ? 'var(--purple-2)' : 'transparent'}" onclick="activeCustomerConvId='${c.id}';renderCustomerChat()">
+      <div>${escapeHtml(c.contextLabel)}</div>
+      <small>${escapeHtml(c.messages[c.messages.length - 1]?.text || '')}</small>
+    </div>
+  `).join('');
+
+  $('chatContextLabel').textContent = currentConv.contextLabel;
+  const history = $('customerChatHistory');
+  history.innerHTML = currentConv.messages.map(m => `
+    <div class="message ${m.from === 'customer' ? 'mine' : ''}">
+      <div>${escapeHtml(m.text)}</div>
+      <span class="message-meta">${m.from === 'customer' ? 'Você' : 'Cardare TCG Shop'} • ${m.time || ''}</span>
+    </div>
+  `).join('');
+  history.scrollTop = history.scrollHeight;
+}
+
+function sendCustomerMessage() {
+  const input = $('customerChatInput');
+  const text = input.value.trim();
+  if (!text || !currentUser) return;
+
+  const conv = conversations.find(c => c.id === activeCustomerConvId) || getOrCreateConversation('Atendimento Geral');
+  conv.messages.push({ from: 'customer', text, time: nowTime() });
+  conv.unreadByAdmin = (conv.unreadByAdmin || 0) + 1;
+
+  input.value = '';
+  persistAll();
+  renderCustomerChat();
+  toast('Mensagem enviada para a loja!');
+}
+
+/* ==========================================================================
+   PAINEL ADMINISTRATIVO + INTEGRAÇÃO API TCGDEX
+   ========================================================================== */
+function adminTab(tab) {
+  activeAdminTab = tab;
+  document.querySelectorAll('.admin-sidebar button[data-admin]').forEach(b => {
+    b.classList.toggle('active', b.dataset.admin === tab);
+  });
+  renderAdmin();
+}
+
+function renderAdmin() {
+  const pendingOrdersCount = orders.filter(o => o.logisticStatus !== 'Concluído' && o.logisticStatus !== 'Cancelado').length;
+  const unreadMsgsCount = conversations.reduce((s, c) => s + (c.unreadByAdmin || 0), 0);
+  const pendingInterests = interests.filter(i => i.status === 'Pendente').length;
+
+  $('pendingBadge').textContent = pendingOrdersCount;
+  $('messagesBadge').textContent = unreadMsgsCount;
+  $('interestBadge').textContent = pendingInterests;
+
+  const root = $('adminContent');
+  if (activeAdminTab === 'overview') renderAdminOverview(root);
+  if (activeAdminTab === 'orders') renderAdminOrders(root);
+  if (activeAdminTab === 'products') renderAdminProducts(root);
+  if (activeAdminTab === 'interests') renderAdminInterests(root);
+  if (activeAdminTab === 'messages') renderAdminMessages(root);
+}
+
+function renderAdminOverview(root) {
+  const paidTotal = orders.filter(o => o.paymentStatus === 'Pago').reduce((s, o) => s + o.total, 0);
+  const lowStock = products.filter(p => p.stock <= 3);
+
+  root.innerHTML = `
+    <div class="admin-topbar">
+      <div><h2>Visão Geral da Operação</h2><p>Indicadores em tempo real da Cardare TCG Shop.</p></div>
+      <div class="admin-top-actions">
+        <button class="btn btn-primary btn-sm" onclick="openProductModal()">＋ Cadastrar Produto / Carta</button>
+      </div>
+    </div>
+
+    <div class="admin-kpis">
+      <div class="kpi"><div class="kpi-head"><small>Faturamento Pago</small><span class="kpi-icon">R$</span></div><strong>${fmt(paidTotal)}</strong><em>Pedidos confirmados</em></div>
+      <div class="kpi"><div class="kpi-head"><small>Pedidos Ativos</small><span class="kpi-icon">📦</span></div><strong>${orders.length}</strong><em>${pendingOrdersCount()} em andamento</em></div>
+      <div class="kpi"><div class="kpi-head"><small>Produtos no Catálogo</small><span class="kpi-icon">🃏</span></div><strong>${products.length}</strong><em>${lowStock.length} com estoque baixo</em></div>
+      <div class="kpi"><div class="kpi-head"><small>Solicitações "Avise-me"</small><span class="kpi-icon">🔔</span></div><strong>${interests.filter(i => i.status === 'Pendente').length}</strong><em>Clientes aguardando reposição</em></div>
+    </div>
+
+    <div class="admin-card">
+      <div class="admin-card-head">
+        <h3>📦 Pedidos Recentes</h3>
+        <button class="btn btn-ghost btn-sm" onclick="adminTab('orders')">Gerenciar Todos →</button>
+      </div>
+      ${renderOrdersListHTML(orders.slice(0, 5))}
+    </div>
+
+    <div class="admin-card">
+      <div class="admin-card-head">
+        <h3>⚠️ Alertas de Estoque Baixo ou Esgotado</h3>
+        <button class="btn btn-ghost btn-sm" onclick="adminTab('products')">Ver Estoque →</button>
+      </div>
+      ${lowStock.length ? lowStock.map(p => `
+        <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid var(--line);gap:10px;flex-wrap:wrap">
+          <div><strong>${escapeHtml(p.name)}</strong><br><small class="muted">${escapeHtml(p.category)} • ${escapeHtml(p.condition)}</small></div>
+          <div style="display:flex;align-items:center;gap:8px">
+            <span class="status ${p.stock === 0 ? 'cancelled' : 'pending'}">${p.stock} un.</span>
+            <button class="btn btn-primary btn-sm" onclick="quickRestock(${p.id})">+ Repor 1</button>
+          </div>
+        </div>
+      `).join('') : '<p class="muted" style="font-size:13px">Todos os produtos estão com estoque confortável!</p>'}
+    </div>`;
+}
+
+function pendingOrdersCount() {
+  return orders.filter(o => o.logisticStatus !== 'Concluído' && o.logisticStatus !== 'Cancelado').length;
+}
+
+/* --- GESTÃO DE PRODUTOS + BUSCA API TCGDEX --- */
+function renderAdminProducts(root) {
+  root.innerHTML = `
+    <div class="admin-topbar">
+      <div><h2>Produtos &amp; Estoque</h2><p>Cadastre cartas avulsas com apoio da TCGdex ou gerencie produtos lacrados.</p></div>
+      <div class="admin-top-actions">
+        <button class="btn btn-primary" onclick="openProductModal()">＋ Novo Produto / Carta</button>
+      </div>
+    </div>
+
+    <div class="admin-card">
+      <div class="catalog-toolbar" style="margin-top:0">
+        <label class="search-box">
+          <span>⌕</span>
+          <input id="adminProdSearch" placeholder="Filtrar produtos por nome ou SKU..." oninput="filterAdminProducts()">
+        </label>
+        <select class="select" id="adminProdCat" onchange="filterAdminProducts()">
+          <option value="Todos">Todas as categorias</option>
+          <option>Cartas avulsas</option>
+          <option>Produtos lacrados</option>
+          <option>Boosters</option>
+          <option>Decks</option>
+          <option>Acessórios</option>
+          <option>Códigos digitais</option>
+        </select>
+      </div>
+      <div id="adminProductsContainer"></div>
+    </div>`;
+  filterAdminProducts();
+}
+
+function filterAdminProducts() {
+  const q = ($('adminProdSearch')?.value || '').toLowerCase();
+  const cat = $('adminProdCat')?.value || 'Todos';
+  const list = products.filter(p => (cat === 'Todos' || p.category === cat) && (p.name + ' ' + p.sku).toLowerCase().includes(q));
+
+  $('adminProductsContainer').innerHTML = `
+    <div class="admin-table-wrap">
+      <table class="admin-table">
+        <thead><tr><th>Produto</th><th>Categoria</th><th>Condição / Idioma</th><th>Preço</th><th>Estoque</th><th>Ações</th></tr></thead>
+        <tbody>
+          ${list.map(p => `
+            <tr>
+              <td><strong>${escapeHtml(p.name)}</strong><br><small class="muted">SKU: ${escapeHtml(p.sku || '—')}</small></td>
+              <td>${escapeHtml(p.category)}</td>
+              <td>${escapeHtml(p.condition)} • ${escapeHtml(p.language)}</td>
+              <td><strong>${fmt(p.price)}</strong></td>
+              <td><span class="status ${p.stock === 0 ? 'cancelled' : (p.stock <= 3 ? 'pending' : 'paid')}">${p.stock} un.</span></td>
+              <td>
+                <div class="table-actions">
+                  <button onclick="openProductModal(${p.id})">Editar</button>
+                  <button onclick="quickRestock(${p.id})">+1 Estoque</button>
+                  <button onclick="deleteProduct(${p.id})" style="color:var(--danger)">Excluir</button>
+                </div>
+              </td>
+            </tr>
+          `).join('')}
+        </tbody>
+      </table>
+    </div>
+    <div class="admin-mobile-cards">
+      ${list.map(p => `
+        <div class="admin-m-card">
+          <div style="display:flex;justify-content:space-between;gap:8px">
+            <strong>${escapeHtml(p.name)}</strong>
+            <span class="status ${p.stock === 0 ? 'cancelled' : 'paid'}">${p.stock} un.</span>
+          </div>
+          <p class="muted" style="font-size:12px;margin:6px 0">${escapeHtml(p.category)} • ${escapeHtml(p.condition)} • ${fmt(p.price)}</p>
+          <div style="display:flex;gap:8px;margin-top:10px">
+            <button class="btn btn-ghost btn-sm" style="flex:1" onclick="openProductModal(${p.id})">Editar</button>
+            <button class="btn btn-primary btn-sm" style="flex:1" onclick="quickRestock(${p.id})">+1 Estoque</button>
+          </div>
+        </div>
+      `).join('')}
+    </div>`;
+}
+
+function quickRestock(id) {
+  const p = products.find(x => x.id === id);
+  if (!p) return;
+  p.stock += 1;
+  stockLogs.unshift({
+    date: new Date().toLocaleString('pt-BR'),
+    product: p.name,
+    change: `+1 un. (Total: ${p.stock})`,
+    by: 'Admin Loja'
+  });
+  persistAll();
+  renderAdmin();
+  renderHome();
+  toast(`✅ Estoque de "${p.name}" atualizado para ${p.stock} un.`);
+}
+
+function deleteProduct(id) {
+  const p = products.find(x => x.id === id);
+  if (!p) return;
+  openModal(`
+    <div class="modal-head"><h2>Excluir Produto</h2><button class="icon-btn" onclick="closeModal()">×</button></div>
+    <p>Deseja realmente remover <strong>${escapeHtml(p.name)}</strong> do catálogo?</p>
+    <div class="modal-actions">
+      <button class="btn btn-outline" onclick="closeModal()">Cancelar</button>
+      <button class="btn btn-danger" onclick="confirmDeleteProduct(${id})">Confirmar Exclusão</button>
+    </div>
+  `);
+}
+
+function confirmDeleteProduct(id) {
+  products = products.filter(p => p.id !== id);
+  cart = cart.filter(c => c.id !== id);
+  persistAll();
+  closeModal();
+  renderAdmin();
+  renderHome();
+  toast('Produto removido do catálogo.');
+}
+
+function openProductModal(id = null) {
+  const p = id ? products.find(x => x.id === id) : {
+    name: '',
+    category: 'Cartas avulsas',
+    game: 'Pokémon TCG',
+    price: '',
+    stock: 1,
+    condition: 'Near Mint',
+    language: 'Português',
+    set: '',
+    cardNumber: '',
+    rarity: '',
+    finish: 'Normal',
+    sku: 'PKM-' + Math.floor(1000 + Math.random() * 9000),
+    description: '',
+    tag: 'Novo',
+    glyph: '✦',
+    cover: 'linear-gradient(145deg,#4932a5,#a993ed)',
+    imageUrl: '',
+    featured: true
+  };
+
+  openModal(`
+    <div class="modal-head">
+      <h2>${id ? 'Editar Produto' : 'Cadastrar Novo Produto'}</h2>
+      <button class="icon-btn" onclick="closeModal()">×</button>
+    </div>
+
+    <!-- Busca auxiliar na API oficial TCGdex (Pokémon PT-BR) -->
+    <div class="tcgdex-box">
+      <strong style="display:block;font-size:12px;color:var(--purple-2);margin-bottom:8px">✨ Buscar Carta na TCGdex (Pokémon PT-BR) — Preenchimento Automático</strong>
+      <div style="display:flex;gap:8px">
+        <input id="tcgdexQuery" placeholder="Digite o nome da carta (ex.: Pikachu, Charizard, Mewtwo)..." style="flex:1;min-height:44px;border-radius:12px;border:1.5px solid var(--line);padding:0 12px;background:var(--surface);color:var(--ink)" onkeydown="if(event.key==='Enter'){event.preventDefault();searchTCGdex()}">
+        <button type="button" class="btn btn-primary btn-sm" onclick="searchTCGdex()">Buscar</button>
+      </div>
+      <div id="tcgdexResults" class="tcgdex-results"></div>
+    </div>
+
+    <form onsubmit="saveProductForm(event, ${id || 'null'})">
+      <div class="admin-form-grid">
+        <label class="field full"><span>Nome do Produto / Carta *</span><input id="fProdName" required value="${escapeHtml(p.name)}" placeholder="Ex.: Charizard ex — 125/197"></label>
+        <label class="field"><span>Categoria *</span>
+          <select id="fProdCat">
+            ${['Cartas avulsas', 'Produtos lacrados', 'Boosters', 'Decks', 'Acessórios', 'Códigos digitais'].map(c => `<option ${p.category === c ? 'selected' : ''}>${c}</option>`).join('')}
+          </select>
+        </label>
+        <label class="field"><span>Preço (R$) *</span><input id="fProdPrice" type="number" step="0.01" min="0" required value="${p.price}"></label>
+        <label class="field"><span>Quantidade em Estoque *</span><input id="fProdStock" type="number" step="1" min="0" required value="${p.stock}"></label>
+        <label class="field"><span>Condição *</span>
+          <select id="fProdCond">
+            ${['Near Mint', 'Excellent', 'Lightly Played', 'Moderately Played', 'Lacrado'].map(c => `<option ${p.condition === c ? 'selected' : ''}>${c}</option>`).join('')}
+          </select>
+        </label>
+        <label class="field"><span>Idioma *</span>
+          <select id="fProdLang">
+            ${['Português', 'Inglês', 'Japonês'].map(l => `<option ${p.language === l ? 'selected' : ''}>${l}</option>`).join('')}
+          </select>
+        </label>
+        <label class="field"><span>Coleção / Expansão</span><input id="fProdSet" value="${escapeHtml(p.set || '')}" placeholder="Ex.: Coroa Estelar"></label>
+        <label class="field"><span>Número da Carta</span><input id="fProdNum" value="${escapeHtml(p.cardNumber || '')}" placeholder="Ex.: 125/197"></label>
+        <label class="field"><span>Raridade</span><input id="fProdRarity" value="${escapeHtml(p.rarity || '')}" placeholder="Ex.: Ultra Rare"></label>
+        <label class="field"><span>Acabamento</span><input id="fProdFinish" value="${escapeHtml(p.finish || 'Normal')}" placeholder="Normal, Foil, Reverse Holo..."></label>
+        <label class="field"><span>SKU / Código Interno</span><input id="fProdSku" value="${escapeHtml(p.sku || '')}"></label>
+        <label class="field full"><span>URL da Imagem (ou preenchida pela TCGdex)</span><input id="fProdImg" value="${escapeHtml(p.imageUrl || '')}" placeholder="https://..."></label>
+        <label class="field full"><span>Descrição detalhada</span><textarea id="fProdDesc">${escapeHtml(p.description || '')}</textarea></label>
+        <label class="field full" style="display:flex;align-items:center;gap:8px;cursor:pointer">
+          <input type="checkbox" id="fProdFeat" ${p.featured ? 'checked' : ''} style="width:18px;height:18px">
+          <span>Exibir nos Destaques da Página Inicial</span>
+        </label>
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-outline" onclick="closeModal()">Cancelar</button>
+        <button type="submit" class="btn btn-primary">💾 Salvar Produto</button>
+      </div>
+    </form>
+  `);
+}
+
+async function searchTCGdex() {
+  const q = $('tcgdexQuery').value.trim();
+  const box = $('tcgdexResults');
+  if (!q) {
+    toast('Digite o nome de uma carta Pokémon para buscar.');
+    return;
+  }
+  box.innerHTML = '<div style="grid-column:1/-1;font-size:12px;padding:8px">⏳ Consultando API TCGdex (PT-BR)...</div>';
+
+  try {
+    const res = await fetch(`https://api.tcgdex.net/v2/pt/cards?name=${encodeURIComponent(q)}`);
+    if (!res.ok) throw new Error('Falha na API');
+    const data = await res.json();
+    const cards = Array.isArray(data) ? data.slice(0, 12) : [];
+
+    if (!cards.length) {
+      box.innerHTML = '<div style="grid-column:1/-1;font-size:12px;padding:8px">Nenhuma carta encontrada com esse nome.</div>';
+      return;
+    }
+
+    box.innerHTML = cards.map(c => {
+      const img = c.image ? `${c.image}/low.webp` : '';
+      return `
+        <button type="button" class="tcgdex-item" onclick="selectTCGdexCard('${escapeHtml(c.id)}')">
+          ${img ? `<img src="${img}" alt="${escapeHtml(c.name)}" loading="lazy">` : '<div style="height:84px;display:grid;place-items:center;font-size:24px">🃏</div>'}
+          <div>${escapeHtml(c.name)}</div>
+          <small class="muted">#${escapeHtml(c.localId || '')}</small>
+        </button>`;
+    }).join('');
+  } catch (err) {
+    box.innerHTML = '<div style="grid-column:1/-1;font-size:12px;padding:8px;color:var(--danger)">Não foi possível conectar à TCGdex agora. Preencha os campos manualmente abaixo.</div>';
+  }
+}
+
+async function selectTCGdexCard(cardId) {
+  toast('Carregando detalhes da carta...');
+  try {
+    const res = await fetch(`https://api.tcgdex.net/v2/pt/cards/${encodeURIComponent(cardId)}`);
+    const card = await res.json();
+    const setName = card.set?.name || '';
+    const localId = card.localId || '';
+    const totalSet = card.set?.cardCount?.official || '';
+    const fullNumber = totalSet ? `${localId}/${totalSet}` : localId;
+
+    $('fProdName').value = `${card.name}${fullNumber ? ' — ' + fullNumber : ''}${setName ? ' (' + setName + ')' : ''}`;
+    $('fProdCat').value = 'Cartas avulsas';
+    $('fProdSet').value = setName;
+    $('fProdNum').value = fullNumber;
+    $('fProdRarity').value = card.rarity || 'Rara';
+    $('fProdSku').value = `PKM-${card.id.toUpperCase()}-PT`;
+    if (card.image) {
+      $('fProdImg').value = `${card.image}/high.webp`;
+    }
+    $('fProdDesc').value = `Carta avulsa ${card.name} (${setName} ${fullNumber}). Conferida pela equipe Cardare TCG Shop.`;
+    toast('✨ Dados da carta preenchidos! Confira o preço e estoque antes de salvar.');
+  } catch {
+    toast('Erro ao carregar detalhes da carta.');
+  }
+}
+
+function saveProductForm(e, id) {
+  e.preventDefault();
+  const data = {
+    name: $('fProdName').value.trim(),
+    category: $('fProdCat').value,
+    game: 'Pokémon TCG',
+    price: Number($('fProdPrice').value),
+    stock: parseInt($('fProdStock').value, 10),
+    condition: $('fProdCond').value,
+    language: $('fProdLang').value,
+    set: $('fProdSet').value.trim(),
+    cardNumber: $('fProdNum').value.trim(),
+    rarity: $('fProdRarity').value.trim(),
+    finish: $('fProdFinish').value.trim(),
+    sku: $('fProdSku').value.trim(),
+    imageUrl: $('fProdImg').value.trim(),
+    description: $('fProdDesc').value.trim(),
+    featured: $('fProdFeat').checked,
+    tag: Number($('fProdStock').value) === 0 ? 'Esgotado' : 'Destaque',
+    glyph: '✦',
+    cover: 'linear-gradient(145deg,#4932a5,#a993ed)'
+  };
+
+  if (id) {
+    const existing = products.find(p => p.id === id);
+    if (existing) {
+      if (existing.stock !== data.stock) {
+        stockLogs.unshift({
+          date: new Date().toLocaleString('pt-BR'),
+          product: data.name,
+          change: `${existing.stock} → ${data.stock} un. (Ajuste manual)`,
+          by: 'Admin Loja'
+        });
+      }
+      Object.assign(existing, data);
+    }
+  } else {
+    products.unshift({ id: Date.now(), ...data });
+    stockLogs.unshift({
+      date: new Date().toLocaleString('pt-BR'),
+      product: data.name,
+      change: `Cadastro inicial: ${data.stock} un.`,
+      by: 'Admin Loja'
+    });
+  }
+
+  persistAll();
+  closeModal();
+  renderAdmin();
+  renderHome();
+  toast(id ? '✅ Produto atualizado!' : '✅ Novo produto cadastrado!');
+}
+
+/* --- GESTÃO DE PEDIDOS (STATUS FINANCEIRO E LOGÍSTICO SEPARADOS) --- */
+function renderAdminOrders(root) {
+  root.innerHTML = `
+    <div class="admin-topbar">
+      <div><h2>Gestão de Pedidos</h2><p>Atualize o andamento logístico e registre códigos de rastreio.</p></div>
+    </div>
+    <div class="admin-card">
+      ${renderOrdersListHTML(orders)}
+    </div>`;
+}
+
+function renderOrdersListHTML(list) {
+  if (!list.length) return '<div class="empty-state">Nenhum pedido registrado ainda.</div>';
+  return `
+    <div class="admin-table-wrap">
+      <table class="admin-table">
+        <thead><tr><th>Pedido</th><th>Cliente</th><th>Pagamento</th><th>Logística</th><th>Total</th><th>Ações</th></tr></thead>
+        <tbody>
+          ${list.map(o => `
+            <tr>
+              <td><strong>#${escapeHtml(o.id)}</strong><br><small class="muted">${o.date}</small></td>
+              <td>${escapeHtml(o.customer)}<br><small class="muted">${escapeHtml(o.email)}</small></td>
+              <td><span class="status ${o.paymentStatus === 'Pago' ? 'paid' : 'pending'}">${escapeHtml(o.paymentStatus)}</span><br><small class="muted">${escapeHtml(o.paymentMethod)}</small></td>
+              <td><span class="status ${o.logisticStatus === 'Pronto para retirada' || o.logisticStatus === 'Enviado' || o.logisticStatus === 'Concluído' ? 'shipped' : 'pending'}">${escapeHtml(o.logisticStatus)}</span></td>
+              <td><strong>${fmt(o.total)}</strong></td>
+              <td><div class="table-actions"><button onclick="openOrderManageModal('${escapeHtml(o.id)}')">Gerenciar</button></div></td>
+            </tr>
+          `).join('')}
+        </tbody>
+      </table>
+    </div>
+    <div class="admin-mobile-cards">
+      ${list.map(o => `
+        <div class="admin-m-card">
+          <div style="display:flex;justify-content:space-between;align-items:center">
+            <strong>#${escapeHtml(o.id)} • ${escapeHtml(o.customer)}</strong>
+            <strong>${fmt(o.total)}</strong>
+          </div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;margin:8px 0">
+            <span class="status ${o.paymentStatus === 'Pago' ? 'paid' : 'pending'}">Pgto: ${escapeHtml(o.paymentStatus)}</span>
+            <span class="status shipped">${escapeHtml(o.logisticStatus)}</span>
+          </div>
+          <button class="btn btn-primary btn-sm btn-block" onclick="openOrderManageModal('${escapeHtml(o.id)}')">Gerenciar Pedido</button>
+        </div>
+      `).join('')}
+    </div>`;
+}
+
+function openOrderManageModal(orderId) {
+  const o = orders.find(x => x.id === orderId);
+  if (!o) return;
+
+  openModal(`
+    <div class="modal-head">
+      <h2>Pedido #${escapeHtml(o.id)}</h2>
+      <button class="icon-btn" onclick="closeModal()">×</button>
+    </div>
+
+    <div class="spec" style="margin-bottom:14px">
+      <strong>Cliente: ${escapeHtml(o.customer)}</strong> (${escapeHtml(o.email)})<br>
+      <small>Entrega: ${escapeHtml(o.deliveryMethod)}</small>
+      <small>Pagamento: ${escapeHtml(o.paymentMethod)} — Status Financeiro: <strong>${escapeHtml(o.paymentStatus)}</strong></small>
+    </div>
+
+    <h3 style="font-size:14px;margin:10px 0">Itens do Pedido (Snapshot)</h3>
+    ${o.items.map(i => `
+      <div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--line);font-size:13px">
+        <span><strong>${i.qty}×</strong> ${escapeHtml(i.name)} (${escapeHtml(i.condition || '')})</span>
+        <strong>${fmt(i.qty * i.price)}</strong>
+      </div>
+    `).join('')}
+
+    <label class="field">
+      <span>Atualizar Status Logístico / Atendimento</span>
+      <select id="editLogisticStatus">
+        ${['Aguardando pagamento', 'Em preparação', 'Pronto para retirada', 'Enviado', 'Concluído', 'Cancelado'].map(st => `<option ${o.logisticStatus === st ? 'selected' : ''}>${st}</option>`).join('')}
+      </select>
+    </label>
+
+    <label class="field">
+      <span>Código de Rastreio (se enviado por transportadora/Correios)</span>
+      <input id="editTrackingCode" value="${escapeHtml(o.trackingCode || '')}" placeholder="Ex.: BR123456789BR">
+    </label>
+
+    <div class="modal-actions">
+      <button class="btn btn-outline" onclick="closeModal()">Fechar</button>
+      <button class="btn btn-primary" onclick="saveOrderManage('${escapeHtml(o.id)}')">Salvar Atualização</button>
+    </div>
+  `);
+}
+
+function saveOrderManage(orderId) {
+  const o = orders.find(x => x.id === orderId);
+  if (!o) return;
+  o.logisticStatus = $('editLogisticStatus').value;
+  o.trackingCode = $('editTrackingCode').value.trim();
+  persistAll();
+  closeModal();
+  renderAdmin();
+  toast(`✅ Pedido #${o.id} atualizado para "${o.logisticStatus}"!`);
+}
+
+/* --- SOLICITAÇÕES DE INTERESSE ("TENHO INTERESSE") --- */
+function renderAdminInterests(root) {
+  root.innerHTML = `
+    <div class="admin-topbar">
+      <div><h2>Solicitações "Tenho Interesse"</h2><p>Clientes que solicitaram aviso quando um item esgotado voltar ao estoque.</p></div>
+    </div>
+    <div class="admin-card">
+      ${interests.length ? interests.map(item => `
+        <div style="display:flex;justify-content:space-between;align-items:center;padding:12px 0;border-bottom:1px solid var(--line);gap:10px;flex-wrap:wrap">
+          <div>
+            <strong>${escapeHtml(item.productName)}</strong><br>
+            <small class="muted">Cliente: ${escapeHtml(item.customerName)} (${escapeHtml(item.customerEmail)}) • ${item.date}</small>
+          </div>
+          <div style="display:flex;align-items:center;gap:8px">
+            <span class="status ${item.status === 'Atendida' ? 'paid' : 'pending'}">${escapeHtml(item.status)}</span>
+            ${item.status === 'Pendente' ? `<button class="btn btn-primary btn-sm" onclick="markInterestDone(${item.id})">Marcar Atendida</button>` : ''}
+          </div>
+        </div>
+      `).join('') : '<div class="empty-state">Nenhuma solicitação de interesse registrada ainda.</div>'}
+    </div>`;
+}
+
+function markInterestDone(id) {
+  const item = interests.find(x => x.id === id);
+  if (item) item.status = 'Atendida';
+  persistAll();
+  renderAdmin();
+  toast('Solicitação marcada como atendida!');
+}
+
+/* --- CAIXA DE ENTRADA / CHAT ADMIN --- */
+function renderAdminMessages(root) {
+  if (!conversations.length) {
+    root.innerHTML = '<div class="empty-state">Nenhuma conversa iniciada por clientes ainda.</div>';
+    return;
+  }
+  const activeConv = conversations.find(c => c.id === activeAdminConvId) || conversations[0];
+  activeAdminConvId = activeConv.id;
+  activeConv.unreadByAdmin = 0;
+  persistAll();
+
+  root.innerHTML = `
+    <div class="admin-topbar">
+      <div><h2>Caixa de Entrada (Chat com Clientes)</h2><p>Responda dúvidas sobre cartas e pedidos. As mensagens aparecem na conta do cliente.</p></div>
+    </div>
+
+    <div class="inbox-layout">
+      <aside class="inbox-list">
+        ${conversations.map(c => `
+          <div class="inbox-item ${c.id === activeConv.id ? 'active' : ''}" onclick="activeAdminConvId='${c.id}';renderAdmin()">
+            <strong>
+              <span>${escapeHtml(c.customerName)}</span>
+              ${c.unreadByAdmin ? `<span class="admin-badge">${c.unreadByAdmin}</span>` : ''}
+            </strong>
+            <small style="color:var(--purple-2);font-weight:800">${escapeHtml(c.contextLabel)}</small>
+            <small>${escapeHtml(c.messages[c.messages.length - 1]?.text || '')}</small>
+          </div>
+        `).join('')}
+      </aside>
+
+      <div class="chat-main">
+        <div class="chat-top">
+          <div>${escapeHtml(activeConv.customerName)} <span class="muted" style="font-weight:500">(${escapeHtml(activeConv.customerEmail)})</span></div>
+          <span class="chat-context-pill">${escapeHtml(activeConv.contextLabel)}</span>
+        </div>
+        <div class="chat-history" id="adminChatHistory">
+          ${activeConv.messages.map(m => `
+            <div class="message ${m.from === 'admin' ? 'mine' : ''}">
+              <div>${escapeHtml(m.text)}</div>
+              <span class="message-meta">${m.from === 'admin' ? 'Você (Loja)' : escapeHtml(activeConv.customerName)} • ${m.time || ''}</span>
+            </div>
+          `).join('')}
+        </div>
+        <div class="chat-compose">
+          <input id="adminReplyInput" placeholder="Escreva sua resposta para o cliente..." onkeydown="if(event.key==='Enter')sendAdminReply()">
+          <button class="btn btn-primary" onclick="sendAdminReply()">Responder →</button>
+        </div>
+      </div>
+    </div>`;
+
+  const box = $('adminChatHistory');
+  if (box) box.scrollTop = box.scrollHeight;
+}
+
+function sendAdminReply() {
+  const input = $('adminReplyInput');
+  const text = input?.value.trim();
+  const conv = conversations.find(c => c.id === activeAdminConvId);
+  if (!text || !conv) return;
+
+  conv.messages.push({ from: 'admin', text, time: nowTime() });
+  conv.unreadByCustomer = (conv.unreadByCustomer || 0) + 1;
+  input.value = '';
+  persistAll();
+  renderAdmin();
+  toast('✅ Resposta enviada ao cliente!');
+}
+
+/* ==========================================================================
+   MODAL DE CONFIGURAÇÃO SUPABASE & RENDER (PRODUÇÃO REAL)
+   ========================================================================== */
+function openBackendConfigModal() {
+  openModal(`
+    <div class="modal-head">
+      <h2>⚙️ Integração Supabase &amp; Render</h2>
+      <button class="icon-btn" onclick="closeModal()">×</button>
+    </div>
+    <p class="muted" style="font-size:13px;line-height:1.6">
+      Atualmente a loja está rodando em <strong>Modo Local Interativo</strong> (funciona 100% no navegador sem precisar de servidor externo). Quando publicar seu backend no <strong>Render</strong> e seu banco/auth no <strong>Supabase</strong>, cole as chaves abaixo:
+    </p>
+    <form onsubmit="saveBackendConfig(event)">
+      <label class="field">
+        <span>Modo de Operação</span>
+        <select id="cfgMode">
+          <option value="local" ${backendConfig.mode === 'local' ? 'selected' : ''}>Modo Local (Preview &amp; Demonstração Instantânea)</option>
+          <option value="production" ${backendConfig.mode === 'production' ? 'selected' : ''}>Modo Produção (Conectado ao Supabase + Render)</option>
+        </select>
+      </label>
+      <label class="field">
+        <span>SUPABASE_URL</span>
+        <input id="cfgSupaUrl" value="${escapeHtml(backendConfig.supabaseUrl)}" placeholder="https://seu-projeto.supabase.co">
+      </label>
+      <label class="field">
+        <span>SUPABASE_ANON_KEY</span>
+        <input id="cfgSupaKey" value="${escapeHtml(backendConfig.supabaseAnonKey)}" placeholder="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...">
+      </label>
+      <label class="field">
+        <span>URL da API Backend no Render (Mercado Pago &amp; Webhooks)</span>
+        <input id="cfgRenderUrl" value="${escapeHtml(backendConfig.renderApiUrl)}" placeholder="https://cardare-api.onrender.com">
+      </label>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-outline" onclick="closeModal()">Fechar</button>
+        <button type="submit" class="btn btn-primary">Salvar Configuração</button>
+      </div>
+    </form>
+  `);
+}
+
+function saveBackendConfig(e) {
+  e.preventDefault();
+  backendConfig = {
+    mode: $('cfgMode').value,
+    supabaseUrl: $('cfgSupaUrl').value.trim(),
+    supabaseAnonKey: $('cfgSupaKey').value.trim(),
+    renderApiUrl: $('cfgRenderUrl').value.trim()
+  };
+  localStorage.setItem('cardare_backend_cfg', JSON.stringify(backendConfig));
+  closeModal();
+  toast(backendConfig.mode === 'production'
+    ? '🚀 Configuração Supabase & Render salva!'
+    : '✅ Modo Local ativo e pronto para uso.');
+}
+
+/* ==========================================================================
+   MODAL & TOAST HELPERS
+   ========================================================================== */
+function openModal(html) {
+  $('modalContent').innerHTML = html;
+  $('modalBackdrop').classList.add('open');
+}
+function closeModal() {
+  $('modalBackdrop').classList.remove('open');
+}
+
+function toast(msg) {
+  const el = $('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove('show'), 2800);
+}
+
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') {
+    closeCart();
+    closeModal();
+  }
+});
+
+/* Inicialização */
+initTheme();
+updateBadges();
+renderHome();
+renderCatalog();
+renderCart();
+setAuthMode('login');
+</script>
+</body>
+</html>
+```
+
+### Como testar agora mesmo pelo celular (Preview Interativo):
+1. Clique no botão **`Preview`** no topo do editor ao lado para abrir a loja completa diretamente na tela do seu celular.
+2. **Testar Compra e Carrinho:** Toque em **"+ Adicionar"** nos cards da vitrine, abra o **Carrinho** na barra inferior, escolha entre *Retirada Grátis (Valparaíso - GO)*, *Entrega Local* ou *Envio Nacional* e finalize o pedido.
+3. **Testar Conta, Chat em Tempo Real e Painel Admin:** Toque em **Conta** na barra inferior e use os botões de acesso rápido em 1 toque (**"⚡ Entrar como Cliente Teste"** ou **"🛡️ Entrar como Admin Loja"**). Você pode enviar uma mensagem como cliente, alternar para Admin, responder na Caixa de Entrada e cadastrar cartas reais puxando os dados direto da **API TCGdex (Pokémon PT-BR)**.
+4. **Conectar ao Supabase e Render:** No Painel Admin, toque em **"⚙️ Supabase & Render"** para inserir sua `SUPABASE_URL`, `SUPABASE_ANON_KEY` e a URL da API no Render quando quiser ativar o ambiente de produção.
