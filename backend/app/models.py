@@ -83,6 +83,7 @@ class Product(Base):
 
     # Preço armazenado em centavos inteiros (evita erro de ponto flutuante)
     price_cents = Column(Integer, nullable=False)
+    cost_cents = Column(Integer, default=0, nullable=False)
     promo_price_cents = Column(Integer, nullable=True)
     stock_qty = Column(Integer, default=0, nullable=False)
 
@@ -102,7 +103,7 @@ class Product(Base):
     external_tcgdex_id = Column(String(80), default="")
 
     # Visual ilustrativo / foto própria
-    image_url = Column(String(500), default="")
+    image_url = Column(Text, default="")
     cover_gradient = Column(String(160), default="linear-gradient(145deg,#4932a5,#a993ed)")
     glyph = Column(String(10), default="✦")
     weight_grams = Column(Integer, default=50)
@@ -202,6 +203,7 @@ class OrderItem(Base):
     language_snapshot = Column(String(40), default="")
     finish_snapshot = Column(String(40), default="")
     unit_price_cents = Column(Integer, nullable=False)
+    unit_cost_cents = Column(Integer, default=0, nullable=False)
     quantity = Column(Integer, nullable=False)
     subtotal_cents = Column(Integer, nullable=False)
 
@@ -282,6 +284,7 @@ class ManualPayment(Base):
     external_url = Column(String(600), default="")
     proof_reference = Column(String(180), default="")
     customer_note = Column(String(1000), default="")
+    proof_file_data = Column(Text, default="")
     admin_note = Column(String(1000), default="")
     created_at = Column(DateTime(timezone=True), default=utcnow, nullable=False)
     reviewed_at = Column(DateTime(timezone=True), nullable=True)
@@ -367,6 +370,6 @@ class StoreSettings(Base):
     owner_name = Column(String(120), default="")
     owner_role = Column(String(120), default="Proprietário")
     owner_bio = Column(Text, default="Apresente aqui a história do proprietário e a inspiração para criar a Cardare.")
-    owner_photo_url = Column(String(600), default="")
+    owner_photo_url = Column(Text, default="")
     owner_quote = Column(String(300), default="Cada coleção tem uma história. Queremos fazer parte da sua.")
     owner_highlights = Column(Text, default="Atendimento próximo\nCuradoria de cartas e colecionáveis\nComunidade Pokémon TCG")

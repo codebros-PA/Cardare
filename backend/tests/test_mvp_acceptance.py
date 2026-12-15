@@ -16,12 +16,28 @@ def _auth_header(token: str) -> dict:
     return {"Authorization": f"Bearer {token}"}
 
 
-def test_catalog_visibility_and_search(client):
-    res = client.get("/api/catalog/products?q=Charizard")
-    assert res.status_code == 200
-    data = res.json()
-    assert data["total"] >= 1
-    assert any("Charizard" in p["name"] for p in data["items"])
+def _create_test_product(client, admin_token, sku="TEST-CARD-001", name="Carta de Teste"):
+    response = client.post("/api/admin/products", headers=_auth_header(admin_token), json={
+        "sku": sku, "name": name, "description": "Produto cadastrado durante os testes.",
+        "category_id": 1, "game_id": 1, "price_cents": 5000, "cost_cents": 1800,
+        "stock_qty": 10, "status": "published", "condition": "Near Mint", "language": "Português",
+    })
+    assert response.status_code == 201
+    return response.json()
+
+
+def test_catalog_starts_empty_and_admin_can_add_searchable_products(client):
+    initial = client.get("/api/catalog/products")
+    assert initial.status_code == 200
+    assert initial.json()["total"] == 0
+    admin_token = client.post("/api/auth/login", json={
+        "email": settings.INITIAL_ADMIN_EMAIL, "password": settings.INITIAL_ADMIN_PASSWORD,
+    }).json()["access_token"]
+    product = _create_test_product(client, admin_token)
+    result = client.get("/api/catalog/products?q=Carta%20de%20Teste")
+    assert result.status_code == 200
+    assert result.json()["total"] == 1
+    assert result.json()["items"][0]["id"] == product["id"]
 
 
 def test_rbac_admin_blocked_for_customers(client):
@@ -115,7 +131,7 @@ def test_manual_payment_requires_admin_bank_confirmation(client):
         "/api/auth/register",
         json={"name": "Comprador", "email": "buyer-manual@teste.com", "password": "Senha123"},
     ).json()["access_token"]
-    product = client.get("/api/catalog/products?q=Charizard").json()["items"][0]
+    product = _create_test_product(client, admin_token, sku="TEST-PIX-001", name="Carta Pix Teste")
     order = client.post(
         "/api/orders", headers=_auth_header(buyer),
         json={"items": [{"product_id": product["id"], "quantity": 1}], "fulfillment_type": "pickup"},
@@ -157,7 +173,7 @@ def test_manual_payment_amount_mismatch_cannot_be_approved(client):
         "/api/auth/register",
         json={"name": "Comprador Dois", "email": "buyer-manual-two@teste.com", "password": "Senha123"},
     ).json()["access_token"]
-    product = client.get("/api/catalog/products?q=Charizard").json()["items"][0]
+    product = _create_test_product(client, admin_token, sku="TEST-PIX-002", name="Carta Pix Valor")
     order = client.post("/api/orders", headers=_auth_header(buyer), json={
         "items": [{"product_id": product["id"], "quantity": 1}], "fulfillment_type": "pickup",
     }).json()
@@ -204,7 +220,7 @@ def test_admin_sends_external_payment_link_in_order_chat(client):
         "/api/auth/register",
         json={"name": "Cliente Link", "email": "cliente-link@teste.com", "password": "Senha123"},
     ).json()["access_token"]
-    product = client.get("/api/catalog/products?q=Charizard").json()["items"][0]
+    product = _create_test_product(client, admin_token, sku="TEST-LINK-001", name="Carta Link Teste")
     order = client.post("/api/orders", headers=_auth_header(buyer), json={
         "items": [{"product_id": product["id"], "quantity": 1}], "fulfillment_type": "pickup",
     }).json()
@@ -224,3 +240,36 @@ def test_admin_sends_external_payment_link_in_order_chat(client):
     linked = next(c for c in conversations if c["order_code"] == order["order_code"])
     full = client.get(f"/api/chat/{linked['id']}", headers=_auth_header(buyer)).json()
     assert any("https://pay.example/abc" in m["body"] for m in full["messages"])
+
+
+def test_card_on_delivery_can_be_confirmed_by_admin(client):
+    admin_token = client.post("/api/auth/login", json={
+        "email": settings.INITIAL_ADMIN_EMAIL, "password": settings.INITIAL_ADMIN_PASSWORD,
+    }).json()["access_token"]
+    buyer = client.post("/api/auth/register", json={
+        "name": "Cliente Retirada", "email": "retirada@teste.com", "password": "Senha123",
+    }).json()["access_token"]
+    product = _create_test_product(client, admin_token, sku="TEST-CARD-HANDOFF", name="Carta na Retirada")
+    order = client.post("/api/orders", headers=_auth_header(buyer), json={
+        "items": [{"product_id": product["id"], "quantity": 1}], "fulfillment_type": "pickup",
+    }).json()
+    intent = client.post("/api/payments/manual/intent", headers=_auth_header(buyer), json={
+        "order_code": order["order_code"], "method": "card_on_delivery",
+    })
+    assert intent.status_code == 201
+    queue = client.get("/api/payments/manual/admin/review", headers=_auth_header(admin_token)).json()
+    pending = next(row for row in queue if row["order_code"] == order["order_code"])
+    approved = client.post(f"/api/payments/manual/admin/{pending['id']}/review", headers=_auth_header(admin_token), json={
+        "approved": True, "admin_note": "Pagamento confirmado na maquininha durante a retirada.",
+    })
+    assert approved.status_code == 200
+
+
+def test_admin_delete_requires_client_confirmation_and_removes_catalog_record(client):
+    admin_token = client.post("/api/auth/login", json={
+        "email": settings.INITIAL_ADMIN_EMAIL, "password": settings.INITIAL_ADMIN_PASSWORD,
+    }).json()["access_token"]
+    product = _create_test_product(client, admin_token, sku="TEST-DELETE-001", name="Carta para Excluir")
+    deleted = client.delete(f"/api/admin/products/{product['id']}", headers=_auth_header(admin_token))
+    assert deleted.status_code == 200
+    assert client.get(f"/api/catalog/products/{product['id']}").status_code == 404

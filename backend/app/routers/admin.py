@@ -7,8 +7,12 @@ from app.models import (
     Category,
     Conversation,
     InventoryMovement,
+    InventoryReservation,
     Order,
+    OrderItem,
     Product,
+    ProductImage,
+    ProductVariant,
     ProductInterestRequest,
     StoreSettings,
     User,
@@ -94,6 +98,7 @@ def admin_create_product(
         category_id=payload.category_id,
         game_id=payload.game_id,
         price_cents=payload.price_cents,
+        cost_cents=payload.cost_cents,
         promo_price_cents=payload.promo_price_cents,
         stock_qty=payload.stock_qty,
         status=payload.status,
@@ -203,14 +208,21 @@ def admin_archive_product(
     admin_user: User = Depends(require_admin),
     db: Session = Depends(get_db),
 ):
-    """Arquivamento lógico preserva histórico de pedidos antigos (Seção 6.3)."""
+    """Exclusão definitiva dos dados do catálogo, preservando snapshots de pedidos antigos."""
     prod = db.query(Product).filter(Product.id == product_id).first()
     if not prod:
         raise HTTPException(status_code=404, detail="Produto não encontrado.")
-    prod.status = "archived"
-    prod.featured = False
+    # Pedidos antigos mantêm nome, SKU e preço em snapshot; apenas removemos a FK.
+    db.query(OrderItem).filter(OrderItem.product_id == product_id).update({OrderItem.product_id: None})
+    db.query(Conversation).filter(Conversation.product_id == product_id).update({Conversation.product_id: None})
+    db.query(InventoryReservation).filter(InventoryReservation.product_id == product_id).delete(synchronize_session=False)
+    db.query(ProductInterestRequest).filter(ProductInterestRequest.product_id == product_id).delete(synchronize_session=False)
+    db.query(InventoryMovement).filter(InventoryMovement.product_id == product_id).delete(synchronize_session=False)
+    db.query(ProductImage).filter(ProductImage.product_id == product_id).delete(synchronize_session=False)
+    db.query(ProductVariant).filter(ProductVariant.product_id == product_id).delete(synchronize_session=False)
+    db.delete(prod)
     db.commit()
-    return {"message": "Produto arquivado com preservação do histórico de vendas."}
+    return {"message": "Produto excluído definitivamente. Dados de pedidos antigos foram preservados."}
 
 
 @router.get("/products/{product_id}/movements")

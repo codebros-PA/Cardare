@@ -27,6 +27,7 @@ def serialize_product(p: Product) -> dict:
         game_id=p.game_id,
         game_name=p.game.name if p.game else "Pokémon TCG",
         price_cents=p.price_cents,
+        cost_cents=p.cost_cents or 0,
         promo_price_cents=p.promo_price_cents,
         effective_price_cents=effective,
         stock_qty=p.stock_qty,

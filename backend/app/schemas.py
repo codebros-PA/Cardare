@@ -82,6 +82,7 @@ class ProductCreate(BaseModel):
     category_id: int
     game_id: int = 1
     price_cents: int = Field(..., ge=50)
+    cost_cents: int = Field(default=0, ge=0)
     promo_price_cents: Optional[int] = Field(default=None, ge=50)
     stock_qty: int = Field(..., ge=0)
     status: Literal["draft", "published", "paused", "archived"] = "published"
@@ -95,7 +96,7 @@ class ProductCreate(BaseModel):
     finish: str = Field(default="Normal", max_length=40)
     condition_notes: str = Field(default="", max_length=1000)
     external_tcgdex_id: str = Field(default="", max_length=80)
-    image_url: str = Field(default="", max_length=500)
+    image_url: str = Field(default="", max_length=1_500_000)
     cover_gradient: str = Field(default="linear-gradient(145deg,#4932a5,#a993ed)", max_length=160)
     glyph: str = Field(default="✦", max_length=10)
     weight_grams: int = Field(default=50, ge=1)
@@ -107,6 +108,7 @@ class ProductUpdate(BaseModel):
     category_id: Optional[int] = None
     game_id: Optional[int] = None
     price_cents: Optional[int] = Field(default=None, ge=50)
+    cost_cents: Optional[int] = Field(default=None, ge=0)
     promo_price_cents: Optional[int] = None
     stock_qty: Optional[int] = Field(default=None, ge=0)
     status: Optional[Literal["draft", "published", "paused", "archived"]] = None
@@ -142,6 +144,7 @@ class ProductOut(BaseModel):
     game_id: int
     game_name: str
     price_cents: int
+    cost_cents: int = 0
     promo_price_cents: Optional[int]
     effective_price_cents: int
     stock_qty: int
@@ -237,6 +240,6 @@ class StoreSettingsUpdate(BaseModel):
     owner_name: Optional[str] = Field(default=None, max_length=120)
     owner_role: Optional[str] = Field(default=None, max_length=120)
     owner_bio: Optional[str] = Field(default=None, max_length=2000)
-    owner_photo_url: Optional[str] = Field(default=None, max_length=600)
+    owner_photo_url: Optional[str] = Field(default=None, max_length=1_500_000)
     owner_quote: Optional[str] = Field(default=None, max_length=300)
     owner_highlights: Optional[str] = Field(default=None, max_length=1200)

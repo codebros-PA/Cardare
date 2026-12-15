@@ -27,7 +27,7 @@ export const CheckoutPage: React.FC = () => {
   });
   const [customerNote, setCustomerNote] = useState('');
   const [submitting, setSubmitting] = useState(false);
-  const [paymentMethod, setPaymentMethod] = useState<'pix' | 'card_link'>('pix');
+  const [paymentMethod, setPaymentMethod] = useState<'pix' | 'card_on_delivery'>('pix');
 
   useEffect(() => {
     api.getStoreInfo().then(setStoreInfo);
@@ -277,13 +277,13 @@ export const CheckoutPage: React.FC = () => {
               <input type="radio" name="paymentMethod" checked={paymentMethod === 'pix'} onChange={() => setPaymentMethod('pix')} />
               <div><strong><QrCode size={16} style={{ verticalAlign: 'middle' }} /> Pix</strong><small>Veja a chave Pix da loja e envie a referência após pagar.</small></div>
             </label>
-            <label className={`fulfillment-card ${paymentMethod === 'card_link' ? 'selected' : ''}`}>
-              <input type="radio" name="paymentMethod" checked={paymentMethod === 'card_link'} onChange={() => setPaymentMethod('card_link')} />
-              <div><strong><CreditCard size={16} style={{ verticalAlign: 'middle' }} /> Cartão por link</strong><small>A loja envia um link externo no chat do pedido.</small></div>
+            <label className={`fulfillment-card ${paymentMethod === 'card_on_delivery' ? 'selected' : ''}`}>
+              <input type="radio" name="paymentMethod" checked={paymentMethod === 'card_on_delivery'} onChange={() => setPaymentMethod('card_on_delivery')} />
+              <div><strong><CreditCard size={16} style={{ verticalAlign: 'middle' }} /> Cartão na entrega ou retirada</strong><small>Você paga com cartão na maquininha quando receber a carta ou buscar na loja. Nenhum dado do cartão é digitado no site.</small></div>
             </label>
           </div>
           <div className="role-note">
-            <Lock size={14} style={{ verticalAlign: 'middle' }} /> Não coletamos dados de cartão. Enviar uma confirmação não aprova o pedido: a Cardare confere o crédito recebido e só então libera o pedido.
+            <Lock size={14} style={{ verticalAlign: 'middle' }} /> No Pix, a loja confere o crédito no banco antes de aprovar. No cartão, o pagamento será feito presencialmente na maquininha, no momento da entrega ou retirada.
           </div>
 
           <button type="submit" className="primary full-width" disabled={submitting}>

@@ -44,6 +44,21 @@ async def lifespan(app: FastAPI):
         for column_name, column_type in about_columns.items():
             if column_name not in existing_columns:
                 conn.execute(text(f"ALTER TABLE store_settings ADD COLUMN {column_name} {column_type}"))
+
+        # Campos V4: custo real do estoque, custo congelado no pedido e comprovante privado.
+        migrations = {
+            "products": {"cost_cents": "INTEGER NOT NULL DEFAULT 0"},
+            "order_items": {"unit_cost_cents": "INTEGER NOT NULL DEFAULT 0"},
+            "manual_payments": {"proof_file_data": "TEXT DEFAULT ''"},
+        }
+        for table_name, columns in migrations.items():
+            current = {col["name"] for col in inspect(conn).get_columns(table_name)}
+            for column_name, column_type in columns.items():
+                if column_name not in current:
+                    conn.execute(text(f"ALTER TABLE {table_name} ADD COLUMN {column_name} {column_type}"))
+        if conn.dialect.name == "postgresql":
+            conn.execute(text("ALTER TABLE products ALTER COLUMN image_url TYPE TEXT"))
+            conn.execute(text("ALTER TABLE store_settings ALTER COLUMN owner_photo_url TYPE TEXT"))
     db = SessionLocal()
     try:
         seed_database(db)

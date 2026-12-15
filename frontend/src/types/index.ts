@@ -36,6 +36,7 @@ export interface Product {
   game_id: number;
   game_name: string;
   price_cents: number;
+  cost_cents?: number;
   promo_price_cents: number | null;
   effective_price_cents: number;
   stock_qty: number;
@@ -78,6 +79,7 @@ export interface OrderItem {
   language: string;
   finish: string;
   unit_price_cents: number;
+  unit_cost_cents?: number;
   quantity: number;
   subtotal_cents: number;
 }
@@ -187,12 +189,13 @@ export interface ManualPayment {
   order_code: string;
   customer_name: string;
   customer_email: string;
-  method: 'pix' | 'card_link' | 'transfer' | 'cash';
+  method: 'pix' | 'card_link' | 'card_on_delivery' | 'transfer' | 'cash';
   kind: 'intent' | 'proof' | 'payment_link';
   status: string;
   amount_cents: number;
   external_url: string;
   proof_reference: string;
+  proof_file_data?: string;
   customer_note: string;
   admin_note: string;
   created_at: string;

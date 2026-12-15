@@ -2,7 +2,7 @@ import type { Category, Game, Product, StoreInfo, User } from '../types';
 
 export const DEMO_ADMIN_EMAIL = 'admin@cardare.demo';
 export const DEMO_ADMIN_PASSWORD = 'CardareDemo2026!';
-const DB_KEY = 'cardare_demo_database_v1';
+const DB_KEY = 'cardare_demo_database_v2';
 const TOKEN_KEY = 'cardare_token';
 const SESSION_KEY = 'cardare_demo_session_v1';
 
@@ -67,12 +67,7 @@ const initialDb = (): DemoDb => {
   return {
     adminEmail: DEMO_ADMIN_EMAIL, adminPassword: DEMO_ADMIN_PASSWORD, store, categories,
     games: [{ id: 1, name: 'Pokémon TCG', slug: 'pokemon-tcg' }],
-    products: [
-      makeProduct({ id: 1, sku: 'PKM-DEMO-001', name: 'Charizard ex — Obsidiana em Chamas', category_id: 1, price_cents: 8990, promo_price_cents: 7490, stock_qty: 2, featured: true, tag: 'Destaque', card_number: '125/197', set_name: 'Obsidiana em Chamas', rarity: 'Ultra Rara', finish: 'Holo Foil', glyph: '🔥' }),
-      makeProduct({ id: 2, sku: 'PKM-DEMO-002', name: 'Pikachu — Pokémon 151', category_id: 1, price_cents: 11900, stock_qty: 1, featured: true, tag: 'Colecionável', card_number: '173/165', set_name: 'Escarlate e Violeta — 151', rarity: 'Ilustração Rara', finish: 'Full Art', glyph: '⚡' }),
-      makeProduct({ id: 3, sku: 'PKM-DEMO-003', name: 'Booster Pokémon — Fagulhas Impetuosas', category_id: 3, price_cents: 1990, stock_qty: 24, featured: true, tag: 'Lacrado', condition: 'Lacrado', finish: 'Lacrado', glyph: '✨' }),
-      makeProduct({ id: 4, sku: 'PKM-DEMO-004', name: 'Deck de Batalha Gardevoir ex', category_id: 4, price_cents: 14990, stock_qty: 5, featured: false, tag: 'Pronto para jogar', condition: 'Novo', finish: 'Lacrado', glyph: '🔮' }),
-    ],
+    products: [],
     orders: [], interests: [], messages: [],
     manualSettings: { pix_key: '', pix_key_type: 'Chave aleatória', beneficiary_name: '', bank_name: '', pix_instructions: '' },
     customers: [],
@@ -129,7 +124,9 @@ export async function demoRequest<T>(path: string, options: RequestInit = {}): P
   } else if (pathname === '/api/auth/logout') {
     localStorage.removeItem(TOKEN_KEY); localStorage.removeItem(SESSION_KEY); result = { message: 'Sessão encerrada.' };
   } else if (pathname === '/api/auth/register' && method === 'POST') {
-    const user: User = { id: 2, name: body.name || 'Cliente Demo', email: body.email || 'cliente@cardare.demo', phone: body.phone || '', role: 'customer', created_at: new Date().toISOString() };
+    const user: User = { id: Math.max(1, ...db.customers.map((customer) => Number(customer.id) || 1)) + 1, name: body.name || 'Cliente Demo', email: body.email || 'cliente@cardare.demo', phone: body.phone || '', role: 'customer', created_at: new Date().toISOString() };
+    if (!db.customers.some((customer) => String(customer.email).toLowerCase() === user.email.toLowerCase())) db.customers.push({ ...user, orders_count: 0, total_spent_cents: 0 });
+    writeDb(db);
     localStorage.setItem(TOKEN_KEY, `cardare-demo:customer:${Date.now()}`);
     localStorage.setItem(SESSION_KEY, JSON.stringify(user));
     result = { access_token: localStorage.getItem(TOKEN_KEY), token_type: 'bearer', user };
@@ -160,7 +157,7 @@ export async function demoRequest<T>(path: string, options: RequestInit = {}): P
     if (!result) throw new Error('Produto não encontrado.');
   } else if (pathname === '/api/admin/overview') {
     const active = db.products.filter(p => p.status !== 'archived');
-    result = { paid_revenue_cents: 0, total_orders: db.orders.length, pending_orders: db.orders.filter(o => o.order_status !== 'completed').length, active_products: active.length, low_stock_count: active.filter(p => p.stock_qty <= 3).length, low_stock_products: active.filter(p => p.stock_qty <= 3), customers_count: db.customers.length, unread_messages: 0, open_interest_requests: db.interests.filter(i => i.status === 'open').length };
+    const paid = db.orders.filter(o => o.payment_status === 'approved'); result = { paid_revenue_cents: paid.reduce((sum, o) => sum + Number(o.total_cents || 0), 0), total_orders: db.orders.length, pending_orders: db.orders.filter(o => !['completed','cancelled'].includes(o.order_status)).length, active_products: active.length, low_stock_count: active.filter(p => p.stock_qty <= 3).length, low_stock_products: active.filter(p => p.stock_qty <= 3), customers_count: db.customers.filter(c => c.role !== 'admin').length, unread_messages: 0, open_interest_requests: db.interests.filter(i => i.status === 'open').length };
   } else if (pathname === '/api/admin/products' && method === 'GET') {
     result = [...db.products].sort((a, b) => b.id - a.id);
   } else if (pathname === '/api/admin/products' && method === 'POST') {
@@ -175,7 +172,7 @@ export async function demoRequest<T>(path: string, options: RequestInit = {}): P
       effective_price_cents: Number(body.promo_price_cents && Number(body.promo_price_cents) < price ? body.promo_price_cents : price), stock_qty: Number(body.stock_qty || 0),
       status: body.status || 'published', featured: Boolean(body.featured), tag: String(body.tag || ''), card_number: String(body.card_number || ''), set_name: String(body.set_name || ''),
       rarity: String(body.rarity || ''), condition: String(body.condition || 'Near Mint'), language: String(body.language || 'Português'), finish: String(body.finish || 'Normal'),
-      condition_notes: String(body.condition_notes || ''), image_url: String(body.image_url || ''), external_tcgdex_id: String(body.external_tcgdex_id || ''), cover_gradient: 'linear-gradient(145deg,#4932a5,#a993ed)', glyph: String(body.glyph || '✦'),
+      condition_notes: String(body.condition_notes || ''), image_url: String(body.image_url || ''), cost_cents: Number(body.cost_cents || 0), external_tcgdex_id: String(body.external_tcgdex_id || ''), cover_gradient: 'linear-gradient(145deg,#4932a5,#a993ed)', glyph: String(body.glyph || '✦'),
     };
     db.products.push(product); writeDb(db); result = product;
   } else if (/^\/api\/admin\/products\/\d+$/.test(pathname) && method === 'PATCH') {
@@ -195,7 +192,7 @@ export async function demoRequest<T>(path: string, options: RequestInit = {}): P
   } else if (/^\/api\/admin\/products\/\d+\/movements$/.test(pathname)) {
     result = [];
   } else if (/^\/api\/admin\/products\/\d+$/.test(pathname) && method === 'DELETE') {
-    const id = Number(pathname.split('/').pop()); db.products = db.products.map(p => p.id === id ? { ...p, status: 'archived', featured: false } : p); writeDb(db); result = { message: 'Produto arquivado.' };
+    const id = Number(pathname.split('/').pop()); db.products = db.products.filter(p => p.id !== id); writeDb(db); result = { message: 'Produto excluído definitivamente.' };
   } else if (pathname === '/api/admin/orders') {
     result = db.orders;
   } else if (pathname.startsWith('/api/admin/orders/') && method === 'PATCH') {
@@ -214,7 +211,7 @@ export async function demoRequest<T>(path: string, options: RequestInit = {}): P
     interest.status = url.searchParams.get('status_value') || 'resolved';
     writeDb(db); result = { message: 'Solicitação atualizada no protótipo.' };
   } else if (pathname === '/api/payments/manual/admin/review' && method === 'GET') {
-    result = db.orders.flatMap(order => (order.payments || []).filter((p: any) => p.kind === 'intent' && p.status === 'proof_submitted').map((p: any) => ({ ...p, order_total_cents: order.total_cents })));
+    result = db.orders.flatMap(order => (order.payments || []).filter((p: any) => p.kind === 'intent' && (p.status === 'proof_submitted' || (p.method === 'card_on_delivery' && p.status === 'awaiting_payment'))).map((p: any) => ({ ...p, order_total_cents: order.total_cents }))); 
   } else if (pathname === '/api/payments/manual/settings' && method === 'GET') {
     result = db.manualSettings;
   } else if (pathname === '/api/payments/manual/settings' && method === 'PUT') {
@@ -223,9 +220,12 @@ export async function demoRequest<T>(path: string, options: RequestInit = {}): P
     const order = db.orders.find(o => o.order_code === body.order_code);
     if (!order) throw new Error('Pedido não encontrado.');
     order.payments = order.payments || [];
-    const intent = { id: Date.now(), order_code: order.order_code, customer_name: order.customer_name, customer_email: order.customer_email, method: body.method || 'pix', kind: 'intent', status: 'pending', amount_cents: order.total_cents, external_url: '', proof_reference: '', customer_note: '', admin_note: '', created_at: new Date().toISOString(), reviewed_at: null };
+    const existing = order.payments.find((p: any) => p.kind === 'intent');
+    if (existing && ['pix','card_on_delivery'].includes(existing.method) && existing.status === 'awaiting_payment' && Date.now() - new Date(existing.created_at).getTime() < 30 * 60 * 1000) { existing.method = body.method || 'pix'; writeDb(db); result = existing;
+    } else {
+    const intent = { id: Date.now(), order_code: order.order_code, customer_name: order.customer_name, customer_email: order.customer_email, method: body.method || 'pix', kind: 'intent', status: 'awaiting_payment', amount_cents: order.total_cents, external_url: '', proof_reference: '', proof_file_data: '', customer_note: '', admin_note: '', created_at: new Date().toISOString(), reviewed_at: null };
     order.payments = order.payments.filter((p: any) => p.kind !== 'intent');
-    order.payments.push(intent); writeDb(db); result = intent;
+    order.payments.push(intent); writeDb(db); result = intent; }
   } else if (pathname.startsWith('/api/payments/manual/my/')) {
     const code = decodeURIComponent(pathname.split('/').pop() || '');
     const order = db.orders.find(o => o.order_code === code);
@@ -236,13 +236,14 @@ export async function demoRequest<T>(path: string, options: RequestInit = {}): P
     if (!order) throw new Error('Pedido não encontrado.');
     const intent = (order.payments || []).find((p: any) => p.kind === 'intent');
     if (!intent) throw new Error('A intenção de pagamento ainda não foi criada.');
-    intent.status = 'proof_submitted'; intent.amount_cents = Number(body.amount_cents || 0); intent.proof_reference = String(body.proof_reference || ''); intent.customer_note = String(body.customer_note || '');
+    intent.status = 'proof_submitted'; intent.amount_cents = Number(body.amount_cents || 0); intent.proof_reference = String(body.proof_reference || ''); intent.proof_file_data = String(body.proof_file_data || ''); intent.customer_note = String(body.customer_note || '');
     writeDb(db); result = intent;
   } else if (pathname.startsWith('/api/payments/manual/admin/') && method === 'POST') {
     const id = Number(pathname.split('/')[5]);
     const order = db.orders.find(o => (o.payments || []).some((p: any) => p.id === id));
     const payment = order?.payments?.find((p: any) => p.id === id);
     if (!order || !payment) throw new Error('Confirmação não encontrada.');
+    if (payment.status !== 'proof_submitted' && !(payment.method === 'card_on_delivery' && payment.status === 'awaiting_payment')) throw new Error('Este pagamento não está aguardando conferência.');
     payment.status = body.approved ? 'approved' : 'rejected'; payment.admin_note = String(body.admin_note || ''); payment.reviewed_at = new Date().toISOString();
     if (body.approved) { order.payment_status = 'approved'; order.order_status = 'confirmed'; }
     writeDb(db); result = { payment, order_payment_status: order.payment_status };
@@ -271,7 +272,7 @@ export async function demoRequest<T>(path: string, options: RequestInit = {}): P
       const quantity = Math.max(1, Number(entry.quantity || 1));
       if (!product) return null;
       const unitPrice = Number(product.effective_price_cents || product.price_cents || 0);
-      return { id: index + 1, product_id: product.id, product_name: product.name, sku: product.sku, category: product.category_name, condition: product.condition, language: product.language, finish: product.finish, unit_price_cents: unitPrice, quantity, subtotal_cents: unitPrice * quantity };
+      return { id: index + 1, product_id: product.id, product_name: product.name, sku: product.sku, category: product.category_name, condition: product.condition, language: product.language, finish: product.finish, unit_price_cents: unitPrice, unit_cost_cents: Number(product.cost_cents || 0), quantity, subtotal_cents: unitPrice * quantity };
     }).filter(Boolean);
     if (orderItems.length === 0) throw new Error('Adicione ao menos um produto válido ao pedido.');
     const subtotal = orderItems.reduce((sum: number, item: any) => sum + item.subtotal_cents, 0);

@@ -19,14 +19,15 @@ router = APIRouter(prefix="/api/payments", tags=["Pagamentos manuais"])
 
 class CreateIntentRequest(BaseModel):
     order_code: str = Field(..., min_length=4, max_length=32)
-    method: Literal["pix", "card_link"] = "pix"
+    method: Literal["pix", "card_link", "card_on_delivery"] = "pix"
 
 
 class SubmitProofRequest(BaseModel):
     order_code: str = Field(..., min_length=4, max_length=32)
     amount_cents: int = Field(..., ge=1)
-    proof_reference: str = Field(..., min_length=4, max_length=180)
+    proof_reference: str = Field(default="", max_length=180)
     customer_note: str = Field(default="", max_length=1000)
+    proof_file_data: Optional[str] = Field(default=None, max_length=2_900_000)
 
 
 class PaymentLinkRequest(BaseModel):
@@ -80,6 +81,7 @@ def _serialize_manual_payment(row: ManualPayment) -> dict:
         "amount_cents": row.amount_cents,
         "external_url": row.external_url or "",
         "proof_reference": row.proof_reference or "",
+        "proof_file_data": row.proof_file_data or "",
         "customer_note": row.customer_note or "",
         "admin_note": row.admin_note or "",
         "created_at": row.created_at.isoformat(),
@@ -136,6 +138,12 @@ def create_manual_payment_intent(
                 ManualPayment.kind == "intent", ManualPayment.status.in_(["awaiting_payment", "proof_submitted"]))
         .order_by(ManualPayment.id.desc()).first()
     )
+    if existing and existing.status == "awaiting_payment" and existing.method == "pix":
+        age_seconds = (datetime.now(timezone.utc) - existing.created_at.replace(tzinfo=timezone.utc)).total_seconds() if existing.created_at.tzinfo is None else (datetime.now(timezone.utc) - existing.created_at).total_seconds()
+        if age_seconds >= 30 * 60:
+            existing.status = "expired"
+            db.commit()
+            existing = None
     if existing:
         existing.method = payload.method
         db.commit()
@@ -187,7 +195,10 @@ def submit_manual_payment_proof(
     if not row:
         raise HTTPException(status_code=404, detail="Escolha uma forma de pagamento antes de enviar a confirmação.")
     row.amount_cents = payload.amount_cents
+    if not payload.proof_file_data and not payload.proof_reference.strip():
+        raise HTTPException(status_code=422, detail="Anexe o comprovante ou informe a referência da transação.")
     row.proof_reference = sanitize_text(payload.proof_reference, 180)
+    row.proof_file_data = payload.proof_file_data or ""
     row.customer_note = sanitize_text(payload.customer_note, 1000)
     row.status = "proof_submitted"
     db.commit()
@@ -240,8 +251,10 @@ def list_manual_payments_to_review(
     admin_user: User = Depends(require_admin),
     db: Session = Depends(get_db),
 ):
-    rows = (db.query(ManualPayment).filter(ManualPayment.kind == "intent", ManualPayment.status == "proof_submitted")
-            .order_by(ManualPayment.created_at.asc()).all())
+    rows = (db.query(ManualPayment).filter(
+                ManualPayment.kind == "intent",
+                ((ManualPayment.status == "proof_submitted") | ((ManualPayment.method == "card_on_delivery") & (ManualPayment.status == "awaiting_payment")))
+            ).order_by(ManualPayment.created_at.asc()).all())
     return [_serialize_manual_payment(row) | {"order_total_cents": row.order.total_cents if row.order else 0} for row in rows]
 
 
@@ -256,11 +269,12 @@ def review_manual_payment(
     if not row:
         raise HTTPException(status_code=404, detail="Comprovante não encontrado.")
     order = row.order
-    if row.status != "proof_submitted":
-        raise HTTPException(status_code=409, detail="Este comprovante já foi analisado ou não está aguardando conferência.")
+    is_card_handoff = row.method == "card_on_delivery" and row.status == "awaiting_payment"
+    if row.status != "proof_submitted" and not is_card_handoff:
+        raise HTTPException(status_code=409, detail="Este pagamento já foi analisado ou não está aguardando conferência.")
     note = sanitize_text(payload.admin_note, 1000)
     if payload.approved:
-        if row.amount_cents != order.total_cents:
+        if not is_card_handoff and row.amount_cents != order.total_cents:
             raise HTTPException(status_code=409, detail="O valor informado pelo cliente não confere com o total do pedido. Confira antes de aprovar.")
         if order.payment_status == "approved":
             raise HTTPException(status_code=409, detail="Este pedido já está aprovado.")

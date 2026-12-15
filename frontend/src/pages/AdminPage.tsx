@@ -17,18 +17,20 @@ import {
   CheckCircle2,
   XCircle,
   Link as LinkIcon,
+  LogOut, TrendingUp, DollarSign, ImagePlus,
 } from 'lucide-react';
 import { api, formatBRL } from '../services/api';
 import { Category, Conversation, Order, Product, StoreInfo, ManualPayment, ManualPaymentSettings } from '../types';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
 import { BrandSymbol } from '../components/MascotSvg';
+import { imageFileToDataUrl } from '../utils/image';
 
 type AdminTab = 'overview' | 'products' | 'orders' | 'payments' | 'customers' | 'messages' | 'interests' | 'settings';
 type ProductModalSection = 'finder' | 'details';
 
 export const AdminPage: React.FC = () => {
-  const { user, loading: authLoading, refreshUser } = useAuth();
+  const { user, loading: authLoading, refreshUser, logout } = useAuth();
   const { showToast } = useToast();
   const navigate = useNavigate();
 
@@ -66,6 +68,7 @@ export const AdminPage: React.FC = () => {
     description: '',
     category_id: 1,
     price_reais: '25.00',
+    cost_reais: '0.00',
     promo_reais: '',
     stock_qty: 1,
     status: 'published' as 'draft' | 'published' | 'paused' | 'archived',
@@ -154,6 +157,7 @@ export const AdminPage: React.FC = () => {
       description: '',
       category_id: categories[0]?.id || 1,
       price_reais: '25.00',
+      cost_reais: '0.00',
       promo_reais: '',
       stock_qty: 1,
       status: 'published',
@@ -183,6 +187,7 @@ export const AdminPage: React.FC = () => {
       description: p.description || '',
       category_id: p.category_id,
       price_reais: (p.price_cents / 100).toFixed(2),
+      cost_reais: ((p.cost_cents || 0) / 100).toFixed(2),
       promo_reais: p.promo_price_cents ? (p.promo_price_cents / 100).toFixed(2) : '',
       stock_qty: p.stock_qty,
       status: p.status,
@@ -232,6 +237,7 @@ export const AdminPage: React.FC = () => {
       category_id: Number(formState.category_id),
       game_id: 1,
       price_cents,
+      cost_cents: Math.max(0, Math.round(parseFloat(formState.cost_reais.replace(',', '.')) * 100) || 0),
       promo_price_cents,
       stock_qty: Number(formState.stock_qty),
       status: formState.status,
@@ -265,11 +271,13 @@ export const AdminPage: React.FC = () => {
   };
 
   const handleArchiveProduct = async (p: Product) => {
-    if (!window.confirm(`Arquivar "${p.name}"? Ele sairá da vitrine mas o histórico de pedidos será preservado.`)) {
+    if (!window.confirm(`Deseja excluir "${p.name}" definitivamente do catálogo?
+
+Essa ação remove o produto, fotos e histórico de estoque. Pedidos antigos mantêm o nome e o preço registrados na compra.`)) {
       return;
     }
     await api.adminArchiveProduct(p.id);
-    showToast('Produto arquivado.');
+    showToast('Produto excluído do catálogo.');
     loadAll();
   };
 
@@ -302,13 +310,29 @@ export const AdminPage: React.FC = () => {
   };
 
   const activeConv = inbox.find((c) => c.id === activeConvId) || null;
+  const paidOrders = orders.filter((order) => order.payment_status === 'approved');
+  const calculatedRevenue = paidOrders.reduce((sum, order) => sum + Number(order.total_cents || 0), 0);
+  const productById = new Map(products.map((product) => [product.id, product]));
+  const calculatedProfit = paidOrders.reduce((sum, order) => sum + (order.items || []).reduce((itemSum, item) => {
+    const product = item.product_id ? productById.get(item.product_id) : undefined;
+    const unitCost = Number(item.unit_cost_cents ?? product?.cost_cents ?? 0);
+    if (unitCost <= 0) return itemSum; // Sem custo informado, não inventa margem de lucro.
+    return itemSum + Math.max(0, Number(item.unit_price_cents || 0) - unitCost) * Number(item.quantity || 0);
+  }, 0), 0);
+  const lastSevenDays = Array.from({ length: 7 }, (_, index) => {
+    const date = new Date(); date.setHours(0, 0, 0, 0); date.setDate(date.getDate() - (6 - index));
+    const next = new Date(date); next.setDate(next.getDate() + 1);
+    const value = paidOrders.filter((order) => { const created = new Date(order.created_at); return created >= date && created < next; }).reduce((sum, order) => sum + Number(order.total_cents || 0), 0);
+    return { label: date.toLocaleDateString('pt-BR', { weekday: 'short' }).replace('.', ''), value };
+  });
+  const maxDailyRevenue = Math.max(1, ...lastSevenDays.map((day) => day.value));
 
   return (
     <div className="wrap">
       <div className="admin-intro">
         <div className="eyebrow">Gestão da loja · RBAC Protegido</div>
         <h1>Painel Administrativo</h1>
-        <p>Controle catálogo, estoque, conferência manual de pagamentos e atendimento ao cliente.</p>
+        <p>Gerencie sua loja, acompanhe resultados e controle pedidos, catálogo e pagamentos.</p>
       </div>
 
       <div className="admin-layout">
@@ -354,37 +378,29 @@ export const AdminPage: React.FC = () => {
             <>
               <div className="admin-topbar">
                 <div>
-                  <h2>Resumo operacional</h2>
-                  <p>Indicadores em tempo real do banco de dados.</p>
+                  <h2>Visão geral da Cardare</h2>
+                  <p>Acompanhe vendas, margem, clientes e o catálogo em um só lugar.</p>
                 </div>
-                <button type="button" className="primary small-btn" onClick={openNewProduct}>
-                  <Plus size={16} /> Novo produto
-                </button>
+                <div style={{display:'flex',gap:8,flexWrap:'wrap'}}><button type="button" className="ghost small-btn" onClick={() => { logout(); navigate('/'); }}><LogOut size={15} /> Sair</button><button type="button" className="primary small-btn" onClick={openNewProduct}><Plus size={16} /> Novo produto</button></div>
               </div>
 
-              <div className="admin-kpis">
-                <div className="kpi">
-                  <small>Pedidos pagos</small>
-                  <strong>{formatBRL(overview.paid_revenue_cents)}</strong>
-                  <em>Confirmados pelo provedor</em>
-                </div>
-                <div className="kpi">
-                  <small>Pedidos em aberto</small>
-                  <strong>{overview.pending_orders}</strong>
-                  <em>Total: {overview.total_orders} pedidos</em>
-                </div>
-                <div className="kpi">
-                  <small>Estoque baixo (≤3)</small>
-                  <strong>{overview.low_stock_count}</strong>
-                  <em>De {overview.active_products} itens ativos</em>
-                </div>
-                <div className="kpi">
-                  <small>Mensagens / Interesses</small>
-                  <strong>
-                    {overview.unread_messages} / {overview.open_interest_requests}
-                  </strong>
-                  <em>Aguardando atenção</em>
-                </div>
+              <div className="admin-kpis admin-kpis-rich">
+                <div className="kpi"><small>Faturamento recebido</small><strong>{formatBRL(calculatedRevenue || overview.paid_revenue_cents)}</strong><em>{paidOrders.length} pedidos pagos</em></div>
+                <div className="kpi"><small>Lucro bruto estimado</small><strong>{formatBRL(calculatedProfit)}</strong><em>Itens sem custo informado ficam fora do cálculo</em></div>
+                <div className="kpi"><small>Clientes</small><strong>{customers.filter((customer) => customer.role !== 'admin').length}</strong><em>Contas de clientes cadastradas</em></div>
+                <div className="kpi"><small>Produtos no catálogo</small><strong>{products.filter((product) => product.status !== 'archived').length}</strong><em>{products.reduce((sum, product) => sum + Number(product.stock_qty || 0), 0)} unidades em estoque</em></div>
+              </div>
+              <div className="admin-analytics-grid">
+                <section className="admin-card admin-chart-card">
+                  <div className="admin-card-head"><div><h3>Faturamento dos últimos 7 dias</h3><small>Pedidos com pagamento confirmado</small></div><TrendingUp size={20} /></div>
+                  <div className="admin-bars" role="img" aria-label="Gráfico de faturamento por dia">
+                    {lastSevenDays.map((day) => <div className="admin-bar-column" key={day.label}><strong>{day.value ? formatBRL(day.value) : '—'}</strong><div className="admin-bar-track"><span style={{height:`${Math.max(day.value ? 8 : 3, (day.value / maxDailyRevenue) * 100)}%`}} /></div><small>{day.label}</small></div>)}
+                  </div>
+                </section>
+                <section className="admin-card admin-chart-card">
+                  <div className="admin-card-head"><div><h3>Resumo da operação</h3><small>Visão consolidada do negócio</small></div><DollarSign size={20} /></div>
+                  <div className="admin-summary-list"><div><span>Pedidos realizados</span><b>{orders.length}</b></div><div><span>Pedidos aguardando</span><b>{orders.filter((order) => !['completed','cancelled'].includes(order.order_status)).length}</b></div><div><span>Estoque baixo</span><b>{products.filter((product) => product.status !== 'archived' && product.stock_qty <= 3).length}</b></div><div><span>Mensagens e interesses</span><b>{(overview.unread_messages || 0) + (overview.open_interest_requests || 0)}</b></div></div>
+                </section>
               </div>
             </>
           )}
@@ -394,7 +410,7 @@ export const AdminPage: React.FC = () => {
               <div className="admin-topbar">
                 <div>
                   <h2>Produtos e Estoque</h2>
-                  <p>Edite preços, quantidades ou arquive itens mantendo histórico.</p>
+                  <p>Gerencie preços, custo, quantidade e fotos dos seus produtos. A exclusão pede confirmação antes de remover.</p>
                 </div>
                 <button type="button" className="primary small-btn" onClick={openNewProduct}>
                   <Plus size={16} /> Cadastrar produto
@@ -403,6 +419,7 @@ export const AdminPage: React.FC = () => {
 
               {/* Cards responsivos no mobile + tabela no desktop (Seção 4.7) */}
               <div className="admin-mobile-cards">
+                {products.length === 0 && <div className="empty-state"><Package size={30} /><strong>Seu catálogo está vazio</strong><p>Cadastre suas cartas e produtos para começar a vender. Nenhum item de demonstração foi incluído.</p><button type="button" className="primary small-btn" onClick={openNewProduct}><Plus size={15} /> Cadastrar primeiro produto</button></div>}
                 {products.map((p) => (
                   <div key={p.id} className="admin-card">
                     <div style={{ display: 'flex', justifyContent: 'space-between', gap: 8 }}>
@@ -422,11 +439,9 @@ export const AdminPage: React.FC = () => {
                         <button type="button" className="ghost small-btn" onClick={() => openEditProduct(p)}>
                           Editar
                         </button>
-                        {p.status !== 'archived' && (
-                          <button type="button" className="danger-btn small-btn" onClick={() => handleArchiveProduct(p)}>
-                            <Archive size={14} />
-                          </button>
-                        )}
+                        <button type="button" className="danger-btn small-btn" title="Excluir produto" aria-label={`Excluir ${p.name}`} onClick={() => handleArchiveProduct(p)}>
+                          <XCircle size={14} /> Excluir
+                        </button>
                       </div>
                     </div>
                   </div>
@@ -576,15 +591,15 @@ export const AdminPage: React.FC = () => {
                   <div key={p.id} className="admin-card" style={{ marginBottom: 10, background: 'var(--bg)' }}>
                     <div style={{ display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap', gap: 8 }}>
                       <div><b>{p.order_code}</b><small className="muted" style={{ display: 'block' }}>{p.customer_name} · {p.customer_email}</small></div>
-                      <span className="status pending">Aguardando conferência</span>
+                      <span className="status pending">{p.method === 'card_on_delivery' ? 'Cartão na entrega/retirada' : 'Aguardando conferência'}</span>
                     </div>
                     <p style={{ fontSize: 12, marginBottom: 4 }}>Valor informado: <b>{formatBRL(p.amount_cents)}</b> · Total esperado: <b>{formatBRL(p.order_total_cents || 0)}</b></p>
-                    <p className="dark-note">Referência: <b>{p.proof_reference}</b><br />Observação: {p.customer_note || '—'}</p>
+                    <p className="dark-note">Referência: <b>{p.proof_reference || (p.method === 'card_on_delivery' ? 'Pagamento presencial aguardando recebimento' : '—')}</b><br />Observação: {p.customer_note || '—'}</p>{p.proof_file_data && <a className="text-link" href={p.proof_file_data} target="_blank" rel="noreferrer">Abrir comprovante anexado</a>}
                     <label className="field"><span>Nota interna da conferência (opcional)</span><input id={`review-note-${p.id}`} placeholder="Ex.: crédito localizado no extrato" /></label>
                     <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
                       <button type="button" className="primary small-btn" disabled={reviewingPaymentId === p.id} onClick={async () => {
                         const note = (document.getElementById(`review-note-${p.id}`) as HTMLInputElement)?.value || '';
-                        if (!window.confirm(`Você conferiu no banco que ${formatBRL(p.amount_cents)} entrou na conta da loja para o pedido ${p.order_code}?`)) return;
+                        if (!window.confirm(p.method === 'card_on_delivery' ? `Você recebeu o pagamento com cartão na maquininha para o pedido ${p.order_code}?` : `Você conferiu no banco que ${formatBRL(p.amount_cents)} entrou na conta da loja para o pedido ${p.order_code}?`)) return;
                         setReviewingPaymentId(p.id);
                         try { await api.adminReviewManualPayment(p.id, true, note); showToast('Pagamento confirmado e estoque efetivado.'); loadAll(); }
                         catch (err: any) { showToast(err.message || 'Não foi possível aprovar.'); }
@@ -747,7 +762,9 @@ export const AdminPage: React.FC = () => {
                 <label className="field"><span>Nome do proprietário</span><input value={storeInfo.owner_name || ''} onChange={(e) => setStoreInfo({ ...storeInfo, owner_name: e.target.value })} placeholder="Nome que será exibido no site" /></label>
                 <label className="field"><span>Cargo / função</span><input value={storeInfo.owner_role || ''} onChange={(e) => setStoreInfo({ ...storeInfo, owner_role: e.target.value })} placeholder="Fundador e proprietário" /></label>
                 <label className="field full"><span>Biografia</span><textarea rows={4} value={storeInfo.owner_bio || ''} onChange={(e) => setStoreInfo({ ...storeInfo, owner_bio: e.target.value })} placeholder="Conte a história do proprietário e sua relação com Pokémon TCG." /></label>
-                <label className="field full"><span>URL da foto do proprietário</span><input value={storeInfo.owner_photo_url || ''} onChange={(e) => setStoreInfo({ ...storeInfo, owner_photo_url: e.target.value })} placeholder="https://... (opcional)" /></label>
+                <label className="field full"><span>Foto do proprietário — URL</span><input value={storeInfo.owner_photo_url || ''} onChange={(e) => setStoreInfo({ ...storeInfo, owner_photo_url: e.target.value })} placeholder="https://... ou envie um arquivo abaixo" /></label>
+                <label className="field full"><span>Ou enviar foto do computador</span><input type="file" accept="image/*" onChange={async (e) => { const file = e.target.files?.[0]; if (!file) return; try { const data = await imageFileToDataUrl(file); setStoreInfo({ ...storeInfo, owner_photo_url: data }); showToast('Foto otimizada e pronta para salvar.'); } catch (err: any) { showToast(err.message || 'Não foi possível carregar a foto.'); } e.currentTarget.value = ''; }} /></label>
+                {storeInfo.owner_photo_url && <div className="field full"><span>Prévia da foto</span><img className="admin-image-preview" src={storeInfo.owner_photo_url} alt="Prévia do proprietário" style={{width:140,height:140,objectFit:'cover',borderRadius:16}} /></div>}
                 <label className="field full"><span>Frase / mensagem do proprietário</span><input value={storeInfo.owner_quote || ''} onChange={(e) => setStoreInfo({ ...storeInfo, owner_quote: e.target.value })} /></label>
                 <label className="field full"><span>Áreas de atuação (uma por linha)</span><textarea rows={3} value={storeInfo.owner_highlights || ''} onChange={(e) => setStoreInfo({ ...storeInfo, owner_highlights: e.target.value })} placeholder={'Atendimento próximo\nCuradoria de cartas\nComunidade TCG'} /></label>
               </div>
@@ -907,6 +924,10 @@ export const AdminPage: React.FC = () => {
                   />
                 </label>
                 <label className="field">
+                  <span>Custo de aquisição (R$)</span>
+                  <input inputMode="decimal" value={formState.cost_reais} onChange={(e) => setFormState({ ...formState, cost_reais: e.target.value })} placeholder="Quanto a loja pagou" />
+                </label>
+                <label className="field">
                   <span>Preço promocional (R$)</span>
                   <input
                     value={formState.promo_reais}
@@ -979,6 +1000,7 @@ export const AdminPage: React.FC = () => {
                   />
                   {formState.image_url && <img className="admin-image-preview" src={formState.image_url} alt="Prévia da carta" onError={(e) => { e.currentTarget.style.display = 'none'; }} />}
                 </label>
+                <label className="field full"><span>Ou enviar imagem do computador</span><input type="file" accept="image/*" onChange={async (e) => { const file = e.target.files?.[0]; if (!file) return; try { const data = await imageFileToDataUrl(file); setFormState((prev) => ({ ...prev, image_url: data })); showToast('Imagem otimizada e adicionada ao produto.'); } catch (err: any) { showToast(err.message || 'Não foi possível carregar a imagem.'); } e.currentTarget.value = ''; }} /></label>
                 <label className="field full">
                   <span>Descrição</span>
                   <textarea

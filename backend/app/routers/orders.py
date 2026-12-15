@@ -42,6 +42,7 @@ def serialize_order(o: Order) -> dict:
                 "language": i.language_snapshot,
                 "finish": i.finish_snapshot,
                 "unit_price_cents": i.unit_price_cents,
+                "unit_cost_cents": i.unit_cost_cents or 0,
                 "quantity": i.quantity,
                 "subtotal_cents": i.subtotal_cents,
             }
@@ -161,6 +162,7 @@ def create_order(
                     language_snapshot=product.language or "",
                     finish_snapshot=product.finish or "",
                     unit_price_cents=unit_price,
+                    unit_cost_cents=product.cost_cents or 0,
                     quantity=qty,
                     subtotal_cents=line_sub,
                 )

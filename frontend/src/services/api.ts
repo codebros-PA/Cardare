@@ -107,13 +107,13 @@ export const api = {
   getMyOrders: () => request<Order[]>('/api/orders/my'),
   getOrder: (orderCode: string) => request<Order>(`/api/orders/${orderCode}`),
   getManualPaymentSettings: () => request<ManualPaymentSettings>('/api/payments/manual/settings'),
-  createManualPaymentIntent: (order_code: string, method: 'pix' | 'card_link') =>
+  createManualPaymentIntent: (order_code: string, method: 'pix' | 'card_on_delivery') =>
     request<ManualPayment>('/api/payments/manual/intent', {
       method: 'POST', body: JSON.stringify({ order_code, method }),
     }),
   getMyManualPayment: (order_code: string) =>
     request<{ order_code: string; total_cents: number; payment_status: string; settings: ManualPaymentSettings; payments: ManualPayment[] }>(`/api/payments/manual/my/${order_code}`),
-  submitManualPaymentProof: (data: { order_code: string; amount_cents: number; proof_reference: string; customer_note?: string }) =>
+  submitManualPaymentProof: (data: { order_code: string; amount_cents: number; proof_reference: string; proof_file_data?: string; customer_note?: string }) =>
     request<ManualPayment>('/api/payments/manual/proof', { method: 'POST', body: JSON.stringify(data) }),
   adminManualPaymentReview: () => request<ManualPayment[]>('/api/payments/manual/admin/review'),
   adminUpdateManualPaymentSettings: (data: ManualPaymentSettings) =>

@@ -1,62 +1,74 @@
-# Cardare TCG Shop
+# Cardare TCG Shop — V4
 
-Loja online de Pokémon TCG com frontend React + TypeScript + Vite, visual mobile-first e API FastAPI/SQLAlchemy para o modo conectado.
+Loja de Pokémon TCG mobile-first, com frontend em React + TypeScript e backend FastAPI. O catálogo não traz produtos fictícios: começa vazio para você cadastrar as cartas reais da Cardare.
 
-## Testar apenas com Node (sem Supabase e sem Python)
+## Testar sem Supabase ou Python (modo demonstração)
 
-Requisitos: Node.js 20+ e npm 10+. Na raiz do repositório:
+Requer Node.js 20+ e npm 10+.
 
 ```bash
 npm install
 npm start
 ```
 
-Abra `http://localhost:5173` e entre em `/login`. No ambiente local de desenvolvimento aparece o acesso de demonstração:
+Acesse `http://localhost:5173`.
 
-- **E-mail:** `admin@cardare.demo`
-- **Senha:** `CardareDemo2026!`
+**Login de demonstração**
+- E-mail: `admin@cardare.demo`
+- Senha: `CardareDemo2026!`
 
-O protótipo usa armazenamento local do navegador quando o backend não está conectado. Cadastro de produtos, conteúdo da loja, foto/biografia do proprietário e credenciais de demonstração ficam salvos no `localStorage` daquele navegador. Isso permite apresentar e testar o fluxo sem configurar Supabase. Limpar os dados do site no navegador reinicia a demonstração. Esses dados locais não são enviados para um banco online.
+No modo local, login, catálogo, cadastro, dados institucionais, pedidos e fluxo de pagamento ficam no armazenamento do navegador (`localStorage`). Nenhuma conta bancária, cobrança real ou Supabase é acessado. Limpar os dados do site reinicia a demonstração.
 
-A busca TCG Finder consulta a API pública TCGdex diretamente pelo navegador, não exige chave e carrega a lista de impressões encontradas. Ao escolher uma carta, busca os detalhes da impressão e sugere nome, número, coleção, raridade, descrição e URL da imagem. **Preço, estoque, idioma e condição da cópia física devem ser conferidos e preenchidos pela loja.**
+## Funcionalidades V4
 
-## Modo conectado (API e banco)
+- Botão para sair da conta no cabeçalho e no painel administrativo.
+- Catálogo vazio por padrão, pronto para inserir o estoque real.
+- Exclusão definitiva de produto com confirmação antes da ação. Os snapshots de pedidos antigos são preservados.
+- Cadastro com busca TCG Finder/TCGdex, preenchimento auxiliar e revisão de dados.
+- Imagem de produto e foto do proprietário por URL ou upload do computador; imagens são otimizadas no navegador.
+- Custo de aquisição por produto e snapshot do custo no momento da compra para estimar lucro bruto.
+- Painel com faturamento, lucro bruto estimado, clientes, produtos e gráfico de faturamento dos últimos sete dias.
+- Pix com instruções cadastradas pelo administrador, prazo visual de 30 minutos e renovação de instrução após vencer.
+- Envio de comprovante por imagem ou PDF (até 2 MB) e conferência manual pela loja.
+- Opção de cartão na maquininha no momento da entrega ou retirada, sem coletar dados de cartão no site.
 
-Para usar autenticação real, persistência multiusuário, pedidos e administração centralizada, inicie a API em outro terminal:
+## Supabase (PostgreSQL)
+
+1. Abra o projeto Supabase e entre em **SQL Editor**.
+2. Cole e execute o conteúdo de [`supabase/001_cardare_schema.sql`](supabase/001_cardare_schema.sql). O script cria o esquema, ativa RLS sem liberar consultas públicas e remove apenas SKUs conhecidos de demonstração das versões antigas. Itens de pedidos antigos preservam nome e preço gravados no pedido.
+3. Copie a connection string PostgreSQL do Supabase para `DATABASE_URL` no ambiente em que o backend FastAPI vai rodar. O frontend não deve receber `DATABASE_URL`, senha do banco ou `service_role`.
+4. Configure secrets do backend (`INITIAL_ADMIN_EMAIL`, `INITIAL_ADMIN_PASSWORD` e `JWT_SECRET_KEY`) com valores próprios.
+
+O backend usa SQLAlchemy via `DATABASE_URL`; não usa login Supabase Auth nem consulta o banco diretamente pelo navegador. As tabelas têm RLS ativado sem políticas públicas. As operações são intermediadas pelo backend.
+
+## Rodar backend conectado ao banco
+
+Em um segundo terminal, configure `backend/.env` com os valores necessários (use `.env.example` como referência) e rode:
 
 ```bash
 cd backend
-python -m venv .venv
-# Windows: .venv\Scripts\activate
-# Linux/macOS: source .venv/bin/activate
 pip install -r requirements.txt
-uvicorn app.main:app --reload --port 8000
+uvicorn app.main:app --host 0.0.0.0 --port 8000
 ```
 
-O frontend encaminha `/api` para `http://localhost:8000`. Em ambiente conectado, a conta inicial é criada pelas variáveis `INITIAL_ADMIN_EMAIL` e `INITIAL_ADMIN_PASSWORD`. Depois do login, o administrador pode mudar o próprio e-mail e senha na aba **Dados da Loja**.
+Configure `VITE_API_URL` no frontend para apontar à API ou use o proxy do Vite conforme `frontend/vite.config.ts`. Em produção, publique frontend e backend com uma origem/API acessível e HTTPS.
 
-## Build e testes
+## Pagamentos: limitações importantes
+
+- **Pix:** a tela mostra a chave inserida em Admin → Pagamentos e aceita comprovante. O cronômetro é um prazo de instrução visual de 30 minutos; não é uma expiração bancária emitida pelo PSP. A Cardare precisa conferir a entrada no extrato para aprovar o pedido.
+- **Cartão:** é pagamento presencial na maquininha durante entrega/retirada. O administrador confirma no painel depois de receber.
+- Não há gateway de cartão, Pix automático, webhook ou conciliação bancária configurados. Para cobrança online automática, será necessário escolher um provedor e configurar credenciais e webhooks.
+- A taxa de envio continua sendo estimativa configurável, não cotação ao vivo de transportadora.
+
+## Imagens e comprovantes
+
+Para facilitar o protótipo, os uploads são otimizados e enviados como data URL no campo de texto correspondente. Em produção com volume, o recomendado é mover imagens e comprovantes para um bucket privado do Supabase Storage e guardar no banco somente o caminho do objeto. Nunca compartilhe o comprovante em área pública.
+
+## Verificações
 
 ```bash
 npm run build
+PYTHONPATH=backend pytest -q backend/tests
 ```
 
-```bash
-cd backend
-pytest -v
-```
-
-## Deploy Render + Supabase
-
-O `render.yaml` define o serviço Docker. Configure no Render `DATABASE_URL` com a connection string PostgreSQL do Supabase, `JWT_SECRET_KEY`, `INITIAL_ADMIN_EMAIL` e `INITIAL_ADMIN_PASSWORD` como secrets privados. Nunca publique `.env`, tokens, senhas ou chaves no Git. O SQLite local não é persistência adequada para produção.
-
-## Integrações e limites atuais
-
-- **TCGdex / TCG Finder:** pesquisa e metadados de Pokémon TCG; base externa pública sem autenticação. A disponibilidade depende do serviço TCGdex e da conexão.
-- **Pagamentos:** fluxo manual (Pix por chave cadastrada e link externo de cartão inserido pelo admin); ainda não há integração automática de gateway nem confirmação bancária.
-- **Frete:** taxas locais/nacionais configuráveis servem como estimativas comerciais; não são cotação autenticada de Correios/transportadora. Cotação real depende de provedor, credenciais, CEP de origem e dados de embalagem.
-- **Supabase:** no modo conectado é utilizado como PostgreSQL por `DATABASE_URL`; Auth, Storage e Edge Functions não são usados por esta versão.
-
-## Prévia visual V3
-
-Abra `PREVIEW_CARDARE_V3.html` diretamente no navegador para ver a apresentação da página **Sobre Nós**, o espaço reservado do proprietário, o painel administrativo e o fluxo de busca TCG Finder. Essa prévia é visual/estática; a busca real e o salvamento de dados funcionam no aplicativo React iniciado com `npm start`.
+A suíte do backend cobre catálogo vazio, cadastro, exclusão, pedidos, pagamentos Pix manuais e cartão na retirada. O build TypeScript/Vite deve ser executado no ambiente local com dependências instaladas.

@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Link, NavLink, useNavigate } from 'react-router-dom';
-import { Search, ShoppingBag, User, Sun, Moon, Menu, X, Shield } from 'lucide-react';
+import { Search, ShoppingBag, User, Sun, Moon, Menu, X, Shield, LogOut } from 'lucide-react';
 import { BrandSymbol } from './MascotSvg';
 import { useAuth } from '../context/AuthContext';
 import { useCart } from '../context/CartContext';
@@ -11,7 +11,7 @@ interface HeaderProps {
 }
 
 export const Header: React.FC<HeaderProps> = ({ theme, onToggleTheme }) => {
-  const { user } = useAuth();
+  const { user, logout } = useAuth();
   const { totalCount, openCart } = useCart();
   const [searchTerm, setSearchTerm] = useState('');
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -25,6 +25,7 @@ export const Header: React.FC<HeaderProps> = ({ theme, onToggleTheme }) => {
   };
 
   const accountHref = user ? (user.role === 'admin' ? '/admin' : '/minha-conta') : '/login';
+  const handleLogout = () => { logout(); setMobileMenuOpen(false); navigate('/'); };
 
   return (
     <>
@@ -100,6 +101,12 @@ export const Header: React.FC<HeaderProps> = ({ theme, onToggleTheme }) => {
               <span className="tool-label">{user ? user.name.split(' ')[0] : 'Entrar'}</span>
             </Link>
 
+            {user && (
+              <button type="button" className="tool-btn header-logout" onClick={handleLogout} title="Sair da conta" aria-label="Sair da conta">
+                <LogOut size={17} /><span className="tool-label">Sair</span>
+              </button>
+            )}
+
             <button
               type="button"
               className="tool-btn menu-toggle"
@@ -155,6 +162,7 @@ export const Header: React.FC<HeaderProps> = ({ theme, onToggleTheme }) => {
                 Painel Administrativo
               </Link>
             )}
+            {user && <button type="button" className="mobile-logout" onClick={handleLogout}><LogOut size={16} /> Sair da conta</button>}
           </div>
         )}
       </header>
