@@ -50,6 +50,7 @@ export interface Product {
   finish: string;
   condition_notes: string;
   image_url: string;
+  external_tcgdex_id?: string;
   cover_gradient: string;
   glyph: string;
 }
@@ -161,6 +162,15 @@ export interface StoreInfo {
   local_delivery_fee_cents: number;
   national_shipping_enabled: boolean;
   national_shipping_fee_cents: number;
+  about_heading?: string;
+  about_intro?: string;
+  about_story?: string;
+  owner_name?: string;
+  owner_role?: string;
+  owner_bio?: string;
+  owner_photo_url?: string;
+  owner_quote?: string;
+  owner_highlights?: string;
 }
 
 

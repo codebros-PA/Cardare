@@ -5,6 +5,7 @@ from pathlib import Path
 from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, JSONResponse
+from sqlalchemy import inspect, text
 from fastapi.staticfiles import StaticFiles
 
 from app.config import settings
@@ -15,7 +16,34 @@ from app.seed import seed_database
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
+    if settings.ENVIRONMENT.lower() == "production":
+        if (
+            not settings.INITIAL_ADMIN_EMAIL
+            or not settings.INITIAL_ADMIN_PASSWORD
+            or settings.INITIAL_ADMIN_EMAIL.lower().endswith("@cardare.demo")
+            or settings.INITIAL_ADMIN_PASSWORD == "CardareDemo2026!"
+        ):
+            raise RuntimeError("Defina INITIAL_ADMIN_EMAIL e INITIAL_ADMIN_PASSWORD próprios nos secrets de produção.")
+        if settings.JWT_SECRET_KEY == "dev-secret-change-in-production-cardare-2026":
+            raise RuntimeError("Defina JWT_SECRET_KEY seguro nos secrets de produção.")
     Base.metadata.create_all(bind=engine)
+    # Migração leve e compatível com SQLite/PostgreSQL para instalações já existentes.
+    about_columns = {
+        "about_heading": "VARCHAR(180) DEFAULT 'Uma loja feita por quem ama Pokémon TCG.'",
+        "about_intro": "TEXT DEFAULT ''",
+        "about_story": "TEXT DEFAULT ''",
+        "owner_name": "VARCHAR(120) DEFAULT ''",
+        "owner_role": "VARCHAR(120) DEFAULT 'Proprietário'",
+        "owner_bio": "TEXT DEFAULT ''",
+        "owner_photo_url": "VARCHAR(600) DEFAULT ''",
+        "owner_quote": "VARCHAR(300) DEFAULT ''",
+        "owner_highlights": "TEXT DEFAULT ''",
+    }
+    with engine.begin() as conn:
+        existing_columns = {col["name"] for col in inspect(conn).get_columns("store_settings")}
+        for column_name, column_type in about_columns.items():
+            if column_name not in existing_columns:
+                conn.execute(text(f"ALTER TABLE store_settings ADD COLUMN {column_name} {column_type}"))
     db = SessionLocal()
     try:
         seed_database(db)

@@ -1,69 +1,62 @@
-# Cardare TCG Shop — Loja Virtual Mobile-First (React + TypeScript + Python FastAPI)
+# Cardare TCG Shop
 
-Sistema e-commerce completo desenvolvido conforme o **Escopo Técnico e Funcional (v1.0)** para loja especializada em **Pokémon TCG** em Valparaíso de Goiás — GO.
+Loja online de Pokémon TCG com frontend React + TypeScript + Vite, visual mobile-first e API FastAPI/SQLAlchemy para o modo conectado.
 
-## Arquitetura e Tecnologias
-- **Frontend:** React 18 + TypeScript + Vite + React Router (`frontend/`) — desenhado mobile-first (360px, 390px, 430px) com navegação inferior fixa, filtros em Bottom Sheet no celular, tema claro/escuro e dados estruturados SEO (`JSON-LD`).
-- **Backend:** Python 3.11 + FastAPI + SQLAlchemy (`backend/`) — API REST segura com autenticação JWT, controle de acesso por papel (`customer` vs `admin`), reserva transacional/atômica de estoque, snapshot histórico imutável de pedidos, chat privado e fluxo de **pagamento manual**, com envio de referência pelo cliente e aprovação auditável pelo administrador após conferência no extrato bancário.
+## Testar apenas com Node (sem Supabase e sem Python)
 
----
+Requisitos: Node.js 20+ e npm 10+. Na raiz do repositório:
 
-## Como Executar Localmente (Desenvolvimento)
+```bash
+npm install
+npm start
+```
 
-### Opção 1: Script Automático
-- **Linux / macOS:** `chmod +x start.sh && ./start.sh`
-- **Windows:** clique duas vezes em `start.bat`
+Abra `http://localhost:5173` e entre em `/login`. No ambiente local de desenvolvimento aparece o acesso de demonstração:
 
-### Opção 2: Manual (2 terminais)
-**Terminal 1 — Backend Python:**
+- **E-mail:** `admin@cardare.demo`
+- **Senha:** `CardareDemo2026!`
+
+O protótipo usa armazenamento local do navegador quando o backend não está conectado. Cadastro de produtos, conteúdo da loja, foto/biografia do proprietário e credenciais de demonstração ficam salvos no `localStorage` daquele navegador. Isso permite apresentar e testar o fluxo sem configurar Supabase. Limpar os dados do site no navegador reinicia a demonstração. Esses dados locais não são enviados para um banco online.
+
+A busca TCG Finder consulta a API pública TCGdex diretamente pelo navegador, não exige chave e carrega a lista de impressões encontradas. Ao escolher uma carta, busca os detalhes da impressão e sugere nome, número, coleção, raridade, descrição e URL da imagem. **Preço, estoque, idioma e condição da cópia física devem ser conferidos e preenchidos pela loja.**
+
+## Modo conectado (API e banco)
+
+Para usar autenticação real, persistência multiusuário, pedidos e administração centralizada, inicie a API em outro terminal:
+
 ```bash
 cd backend
 python -m venv .venv
-source .venv/bin/activate   # No Windows: .venv\Scripts\activate
+# Windows: .venv\Scripts\activate
+# Linux/macOS: source .venv/bin/activate
 pip install -r requirements.txt
 uvicorn app.main:app --reload --port 8000
 ```
 
-**Terminal 2 — Frontend React + TypeScript:**
+O frontend encaminha `/api` para `http://localhost:8000`. Em ambiente conectado, a conta inicial é criada pelas variáveis `INITIAL_ADMIN_EMAIL` e `INITIAL_ADMIN_PASSWORD`. Depois do login, o administrador pode mudar o próprio e-mail e senha na aba **Dados da Loja**.
+
+## Build e testes
+
 ```bash
-cd frontend
-npm install
-npm run dev -- --port 5173
+npm run build
 ```
-Acesse `http://localhost:5173`.
 
----
-
-## Como Subir para Produção (Deploy Fácil)
-
-### Via Docker Compose (VPS / Servidor)
-```bash
-cp .env.example .env
-# Edite o .env com suas credenciais reais
-docker compose up -d --build
-```
-A aplicação ficará disponível na porta `8000` servindo tanto a API quanto o Frontend compilado.
-
-### Via Render.com + Supabase
-O arquivo `render.yaml` contém a configuração base do serviço. No Render, conecte o repositório e informe `DATABASE_URL` com a connection string PostgreSQL do projeto Supabase (inclua `sslmode=require` quando fornecido pelo painel). Informe também `INITIAL_ADMIN_EMAIL` e `INITIAL_ADMIN_PASSWORD`, escolhendo uma senha forte e exclusiva. Não use o SQLite local como banco persistente no plano gratuito do Render.
-
-Após o primeiro deploy, entre com o administrador configurado, cadastre os dados oficiais do Pix em **Admin > Pagamentos** e revise os dados comerciais e políticas antes de divulgar a loja. O backend cria as novas tabelas manuais ao iniciar (`create_all`); isso não substitui uma estratégia formal de migrações para alterações futuras de colunas.
-
----
-
-## Executar Testes Automatizados
 ```bash
 cd backend
 pytest -v
 ```
-A suíte valida: visibilidade de catálogo, bloqueio RBAC de clientes no painel admin, reserva atômica impedindo compra duplicada da mesma carta, preservação de snapshot de preço, conferência manual de pagamentos, bloqueio de aprovação com valor divergente e isolamento de privacidade no chat.
 
+## Deploy Render + Supabase
 
-## Pagamentos nesta versão (sem API de gateway)
+O `render.yaml` define o serviço Docker. Configure no Render `DATABASE_URL` com a connection string PostgreSQL do Supabase, `JWT_SECRET_KEY`, `INITIAL_ADMIN_EMAIL` e `INITIAL_ADMIN_PASSWORD` como secrets privados. Nunca publique `.env`, tokens, senhas ou chaves no Git. O SQLite local não é persistência adequada para produção.
 
-- **Pix:** cadastre a chave, tipo de chave, nome do recebedor e instituição em Admin > Pagamentos. O cliente visualiza os dados e informa a referência da transação após pagar.
-- **Cartão:** gere o link diretamente no serviço/maquininha escolhido pela loja. Cole uma URL HTTPS no painel Admin > Pagamentos; o sistema registra a ação e envia o link na conversa vinculada ao pedido.
-- **Conferência:** o cliente não consegue aprovar o próprio pedido. O admin consulta o extrato da conta, confere o valor informado com o total do pedido e só então confirma. A aprovação é registrada com administrador e horário. Se o recebimento não for localizado, o comprovante é rejeitado e o pedido continua aguardando pagamento.
-- **Limite importante:** a plataforma não consulta o banco e não valida automaticamente um comprovante ou print. O procedimento é manual e depende da conferência humana no aplicativo/extrato bancário.
+## Integrações e limites atuais
 
-A confirmação manual não integra nenhuma API do Mercado Pago ou de outro provedor. O site não coleta dados de cartão.
+- **TCGdex / TCG Finder:** pesquisa e metadados de Pokémon TCG; base externa pública sem autenticação. A disponibilidade depende do serviço TCGdex e da conexão.
+- **Pagamentos:** fluxo manual (Pix por chave cadastrada e link externo de cartão inserido pelo admin); ainda não há integração automática de gateway nem confirmação bancária.
+- **Frete:** taxas locais/nacionais configuráveis servem como estimativas comerciais; não são cotação autenticada de Correios/transportadora. Cotação real depende de provedor, credenciais, CEP de origem e dados de embalagem.
+- **Supabase:** no modo conectado é utilizado como PostgreSQL por `DATABASE_URL`; Auth, Storage e Edge Functions não são usados por esta versão.
+
+## Prévia visual V3
+
+Abra `PREVIEW_CARDARE_V3.html` diretamente no navegador para ver a apresentação da página **Sobre Nós**, o espaço reservado do proprietário, o painel administrativo e o fluxo de busca TCG Finder. Essa prévia é visual/estática; a busca real e o salvamento de dados funcionam no aplicativo React iniciado com `npm start`.

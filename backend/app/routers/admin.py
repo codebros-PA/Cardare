@@ -16,13 +16,14 @@ from app.models import (
 from app.routers.catalog import serialize_product
 from app.routers.orders import serialize_order
 from app.schemas import (
+    AdminAccountUpdate,
     OrderStatusUpdateRequest,
     ProductCreate,
     ProductUpdate,
     StockAdjustmentRequest,
     StoreSettingsUpdate,
 )
-from app.security import require_admin, sanitize_text
+from app.security import require_admin, sanitize_text, verify_password, hash_password
 from app.services.inventory_service import release_order_reservations
 
 router = APIRouter(prefix="/api/admin", tags=["Painel Administrativo"])
@@ -370,3 +371,33 @@ def admin_update_store_settings(
     db.commit()
     db.refresh(st)
     return {"message": "Configurações da loja atualizadas com sucesso."}
+
+@router.post("/account")
+def admin_update_account(
+    payload: AdminAccountUpdate,
+    admin_user: User = Depends(require_admin),
+    db: Session = Depends(get_db),
+):
+    """Permite ao administrador alterar o próprio e-mail e senha após confirmar a senha atual."""
+    if not verify_password(payload.current_password, admin_user.password_hash):
+        raise HTTPException(status_code=400, detail="Senha atual incorreta.")
+    new_email = payload.email.strip().lower()
+    if "@" not in new_email or "." not in new_email.split("@")[-1]:
+        raise HTTPException(status_code=400, detail="Informe um e-mail válido.")
+    existing = db.query(User).filter(User.email == new_email, User.id != admin_user.id).first()
+    if existing:
+        raise HTTPException(status_code=409, detail="Este e-mail já está em uso.")
+    admin_user.email = new_email
+    if payload.new_password:
+        admin_user.password_hash = hash_password(payload.new_password)
+    db.commit()
+    db.refresh(admin_user)
+    return {
+        "id": admin_user.id,
+        "name": admin_user.name,
+        "email": admin_user.email,
+        "phone": admin_user.phone or "",
+        "role": admin_user.role.name if admin_user.role else "admin",
+        "created_at": admin_user.created_at.isoformat(),
+    }
+

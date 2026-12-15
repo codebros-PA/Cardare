@@ -25,9 +25,10 @@ import { useToast } from '../context/ToastContext';
 import { BrandSymbol } from '../components/MascotSvg';
 
 type AdminTab = 'overview' | 'products' | 'orders' | 'payments' | 'customers' | 'messages' | 'interests' | 'settings';
+type ProductModalSection = 'finder' | 'details';
 
 export const AdminPage: React.FC = () => {
-  const { user, loading: authLoading } = useAuth();
+  const { user, loading: authLoading, refreshUser } = useAuth();
   const { showToast } = useToast();
   const navigate = useNavigate();
 
@@ -53,10 +54,16 @@ export const AdminPage: React.FC = () => {
   const [tcgdexQuery, setTcgdexQuery] = useState('');
   const [tcgdexResults, setTcgdexResults] = useState<any[]>([]);
   const [tcgdexSearching, setTcgdexSearching] = useState(false);
+  const [productModalSection, setProductModalSection] = useState<ProductModalSection>('finder');
+  const [adminEmailInput, setAdminEmailInput] = useState('');
+  const [currentAdminPassword, setCurrentAdminPassword] = useState('');
+  const [newAdminPassword, setNewAdminPassword] = useState('');
+  const [savingAdminAccount, setSavingAdminAccount] = useState(false);
 
   const [formState, setFormState] = useState({
     sku: '',
     name: '',
+    description: '',
     category_id: 1,
     price_reais: '25.00',
     promo_reais: '',
@@ -130,17 +137,21 @@ export const AdminPage: React.FC = () => {
     }
   }, [user]);
 
+  useEffect(() => { if (user?.email) setAdminEmailInput(user.email); }, [user?.email]);
+
   if (authLoading || !user || user.role !== 'admin') {
     return <div className="wrap" style={{ padding: '40px 0' }}>Verificando permissões...</div>;
   }
 
   const openNewProduct = () => {
     setEditingProduct(null);
+    setProductModalSection('finder');
     setTcgdexResults([]);
     setTcgdexQuery('');
     setFormState({
       sku: `PKM-${Date.now().toString().slice(-6)}`,
       name: '',
+      description: '',
       category_id: categories[0]?.id || 1,
       price_reais: '25.00',
       promo_reais: '',
@@ -164,10 +175,12 @@ export const AdminPage: React.FC = () => {
 
   const openEditProduct = (p: Product) => {
     setEditingProduct(p);
+    setProductModalSection('details');
     setTcgdexResults([]);
     setFormState({
       sku: p.sku,
       name: p.name,
+      description: p.description || '',
       category_id: p.category_id,
       price_reais: (p.price_cents / 100).toFixed(2),
       promo_reais: p.promo_price_cents ? (p.promo_price_cents / 100).toFixed(2) : '',
@@ -182,7 +195,7 @@ export const AdminPage: React.FC = () => {
       language: p.language,
       finish: p.finish,
       condition_notes: p.condition_notes,
-      external_tcgdex_id: '',
+      external_tcgdex_id: p.external_tcgdex_id || '',
       image_url: p.image_url,
       glyph: p.glyph,
     });
@@ -215,6 +228,7 @@ export const AdminPage: React.FC = () => {
     const payload = {
       sku: formState.sku,
       name: formState.name,
+      description: formState.description,
       category_id: Number(formState.category_id),
       game_id: 1,
       price_cents,
@@ -712,21 +726,60 @@ export const AdminPage: React.FC = () => {
                   <input
                     type="number"
                     value={storeInfo.national_shipping_fee_cents}
-                    onChange={(e) =>
-                      setStoreInfo({ ...storeInfo, national_shipping_fee_cents: Number(e.target.value) })
-                    }
+                    onChange={(e) => setStoreInfo({ ...storeInfo, national_shipping_fee_cents: Number(e.target.value) })}
                   />
                 </label>
+                <label className="field"><span>WhatsApp (somente números)</span><input value={storeInfo.whatsapp_number} onChange={(e) => setStoreInfo({ ...storeInfo, whatsapp_number: e.target.value })} /></label>
+                <label className="field"><span>WhatsApp exibido</span><input value={storeInfo.whatsapp_display} onChange={(e) => setStoreInfo({ ...storeInfo, whatsapp_display: e.target.value })} /></label>
+                <label className="field"><span>Instagram</span><input value={storeInfo.instagram_handle} onChange={(e) => setStoreInfo({ ...storeInfo, instagram_handle: e.target.value })} /></label>
+                <label className="field"><span>E-mail de contato</span><input type="email" value={storeInfo.contact_email} onChange={(e) => setStoreInfo({ ...storeInfo, contact_email: e.target.value })} /></label>
+                <label className="field full"><span>Link do Google Maps</span><input value={storeInfo.maps_url} onChange={(e) => setStoreInfo({ ...storeInfo, maps_url: e.target.value })} /></label>
               </div>
-              <button type="submit" className="primary" style={{ marginTop: 12 }}>
-                Salvar configurações da loja
-              </button>
+              <h3 className="admin-settings-section-title">Página Sobre Nós</h3>
+              <p className="dark-note">Esses textos aparecem na página pública da loja. Deixei Valparaíso de Goiás como localidade inicial; endereço completo e horários podem ser ajustados aqui.</p>
+              <div className="admin-form-grid">
+                <label className="field full"><span>Título principal</span><input value={storeInfo.about_heading || ''} onChange={(e) => setStoreInfo({ ...storeInfo, about_heading: e.target.value })} /></label>
+                <label className="field full"><span>Apresentação curta</span><textarea value={storeInfo.about_intro || ''} onChange={(e) => setStoreInfo({ ...storeInfo, about_intro: e.target.value })} /></label>
+                <label className="field full"><span>História da Cardare</span><textarea rows={5} value={storeInfo.about_story || ''} onChange={(e) => setStoreInfo({ ...storeInfo, about_story: e.target.value })} /></label>
+              </div>
+              <h3 className="admin-settings-section-title">Proprietário / fundador</h3>
+              <div className="admin-form-grid">
+                <label className="field"><span>Nome do proprietário</span><input value={storeInfo.owner_name || ''} onChange={(e) => setStoreInfo({ ...storeInfo, owner_name: e.target.value })} placeholder="Nome que será exibido no site" /></label>
+                <label className="field"><span>Cargo / função</span><input value={storeInfo.owner_role || ''} onChange={(e) => setStoreInfo({ ...storeInfo, owner_role: e.target.value })} placeholder="Fundador e proprietário" /></label>
+                <label className="field full"><span>Biografia</span><textarea rows={4} value={storeInfo.owner_bio || ''} onChange={(e) => setStoreInfo({ ...storeInfo, owner_bio: e.target.value })} placeholder="Conte a história do proprietário e sua relação com Pokémon TCG." /></label>
+                <label className="field full"><span>URL da foto do proprietário</span><input value={storeInfo.owner_photo_url || ''} onChange={(e) => setStoreInfo({ ...storeInfo, owner_photo_url: e.target.value })} placeholder="https://... (opcional)" /></label>
+                <label className="field full"><span>Frase / mensagem do proprietário</span><input value={storeInfo.owner_quote || ''} onChange={(e) => setStoreInfo({ ...storeInfo, owner_quote: e.target.value })} /></label>
+                <label className="field full"><span>Áreas de atuação (uma por linha)</span><textarea rows={3} value={storeInfo.owner_highlights || ''} onChange={(e) => setStoreInfo({ ...storeInfo, owner_highlights: e.target.value })} placeholder={'Atendimento próximo\nCuradoria de cartas\nComunidade TCG'} /></label>
+              </div>
+              <button type="submit" className="primary" style={{ marginTop: 12 }}>Salvar dados e conteúdo da loja</button>
+
+              <div className="admin-account-box">
+                <h3>Credenciais do administrador</h3>
+                <p className="dark-note">Altere o e-mail de acesso e, se desejar, a senha. É obrigatório informar a senha atual para confirmar a mudança.</p>
+                <div>
+                  <div className="admin-form-grid">
+                    <label className="field"><span>Novo e-mail de acesso</span><input type="email" required value={adminEmailInput} onChange={(e) => setAdminEmailInput(e.target.value)} /></label>
+                    <label className="field"><span>Senha atual *</span><input type="password" required value={currentAdminPassword} onChange={(e) => setCurrentAdminPassword(e.target.value)} /></label>
+                    <label className="field full"><span>Nova senha (opcional, mínimo 8 caracteres)</span><input type="password" minLength={8} value={newAdminPassword} onChange={(e) => setNewAdminPassword(e.target.value)} /></label>
+                  </div>
+                  <button className="primary small-btn" type="button" disabled={savingAdminAccount} onClick={async () => {
+                    if (!currentAdminPassword || !adminEmailInput) { showToast('Informe o e-mail e a senha atual.'); return; }
+                    setSavingAdminAccount(true);
+                    try {
+                      await api.adminUpdateAccount({ current_password: currentAdminPassword, email: adminEmailInput, new_password: newAdminPassword || undefined });
+                      await refreshUser(); setCurrentAdminPassword(''); setNewAdminPassword('');
+                      showToast('Credenciais atualizadas com sucesso.');
+                    } catch (err: any) { showToast(err.message || 'Não foi possível atualizar as credenciais.'); }
+                    finally { setSavingAdminAccount(false); }
+                  }}>{savingAdminAccount ? 'Salvando...' : 'Atualizar credenciais'}</button>
+                </div>
+              </div>
             </form>
           )}
         </div>
       </div>
 
-      {/* Modal Cadastro/Edição Produto + Busca Auxiliar TCGdex */}
+      {/* Modal Cadastro/Edição Produto + TCG Finder */}
       {productModalOpen && (
         <div className="modal-backdrop open" onClick={(e) => e.target === e.currentTarget && setProductModalOpen(false)}>
           <div className="modal">
@@ -737,51 +790,83 @@ export const AdminPage: React.FC = () => {
               </button>
             </div>
 
-            {/* Busca auxiliar TCGdex API (Seção 11) */}
-            <div className="role-note">
-              <strong>
-                <Sparkles size={14} style={{ verticalAlign: 'middle' }} /> Busca auxiliar TCGdex (opcional)
-              </strong>
-              <p style={{ margin: '4px 0 8px' }}>
-                Pesquise nome e número da carta para preencher sugestões. Preço, condição e estoque são sempre definidos por você.
-              </p>
-              <div style={{ display: 'flex', gap: 6 }}>
-                <input
-                  style={{ flex: 1, height: 38, borderRadius: 10, padding: '0 10px', border: '1px solid var(--line)' }}
-                  placeholder="Ex.: Charizard, Pikachu..."
-                  value={tcgdexQuery}
-                  onChange={(e) => setTcgdexQuery(e.target.value)}
-                />
-                <button type="button" className="ghost small-btn" onClick={handleTcgdexLookup} disabled={tcgdexSearching}>
-                  <Search size={14} /> {tcgdexSearching ? '...' : 'Buscar'}
-                </button>
-              </div>
-              {tcgdexResults.length > 0 && (
-                <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginTop: 8 }}>
-                  {tcgdexResults.map((c) => (
-                    <button
-                      key={c.tcgdex_id}
-                      type="button"
-                      className="applied-chip"
-                      onClick={() => {
-                        setFormState((prev) => ({
-                          ...prev,
-                          name: `${c.name} (${c.local_id})`,
-                          card_number: c.local_id,
-                          set_name: c.set_hint,
-                          external_tcgdex_id: c.tcgdex_id,
-                        }));
-                        showToast('Metadados preenchidos! Revise condição e preço.');
-                      }}
-                    >
-                      {c.name} #{c.local_id}
-                    </button>
-                  ))}
-                </div>
-              )}
+            <div className="admin-product-tabs">
+              <button type="button" className={productModalSection === 'finder' ? 'active' : ''} onClick={() => setProductModalSection('finder')}>
+                <Sparkles size={15} /> TCG Finder
+              </button>
+              <button type="button" className={productModalSection === 'details' ? 'active' : ''} onClick={() => setProductModalSection('details')}>
+                <Package size={15} /> Dados do produto
+              </button>
             </div>
 
-            <form onSubmit={handleSaveProduct}>
+            {productModalSection === 'finder' && (
+              <section className="tcg-finder-panel">
+                <div>
+                  <strong>Encontre a carta na base TCGdex</strong>
+                  <p>Digite o nome da carta, por exemplo “Mega Gardevoir”. A busca mostra as impressões encontradas; escolha a versão que corresponde à sua carta.</p>
+                </div>
+                <div className="tcg-finder-search">
+                  <input
+                    aria-label="Nome da carta para pesquisar"
+                    placeholder="Ex.: Mega Gardevoir, Charizard ex, Pikachu..."
+                    value={tcgdexQuery}
+                    onChange={(e) => setTcgdexQuery(e.target.value)}
+                    onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); handleTcgdexLookup(); } }}
+                  />
+                  <button type="button" className="primary small-btn" onClick={handleTcgdexLookup} disabled={tcgdexSearching || tcgdexQuery.trim().length < 2}>
+                    <Search size={14} /> {tcgdexSearching ? 'Pesquisando...' : 'Pesquisar cartas'}
+                  </button>
+                </div>
+                {tcgdexResults.length > 0 ? (
+                  <div className="tcg-finder-results">
+                    {tcgdexResults.map((card) => (
+                      <button key={card.tcgdex_id} type="button" className="tcg-finder-result" onClick={async () => {
+                        setTcgdexSearching(true);
+                        try {
+                          const detail = await api.getTcgdexCardDetail(card.tcgdex_id, card.tcgdex_lang || 'pt');
+                          setFormState((prev) => ({
+                            ...prev,
+                            name: detail.name || card.name,
+                            description: detail.description || '',
+                            card_number: detail.localId || card.local_id,
+                            set_name: detail.setName || card.set_hint,
+                            rarity: detail.rarity || '',
+                            finish: detail.finish || prev.finish,
+                            external_tcgdex_id: detail.id || card.tcgdex_id,
+                            image_url: detail.image_url || card.image_url || card.reference_preview || '',
+                          }));
+                          setProductModalSection('details');
+                          showToast('Carta selecionada. Nome, coleção, raridade, descrição e URL da imagem preenchidos. Defina preço, condição e estoque.');
+                        } catch (err: any) { showToast(err.message || 'Não foi possível carregar os dados completos da carta.'); }
+                        finally { setTcgdexSearching(false); }
+                      }}>
+                        <span className="tcg-finder-image">
+                          {card.reference_preview ? <img src={card.reference_preview} alt={`Carta ${card.name}`} loading="lazy" /> : <span>🃏</span>}
+                        </span>
+                        <span className="tcg-finder-meta">
+                          <strong>{card.name}</strong>
+                          <small>{card.set_hint} · #{card.local_id}</small>
+                          <small>{card.rarity || 'Raridade não informada'} · {card.tcgdex_id}</small>
+                          <em>Selecionar esta impressão →</em>
+                        </span>
+                      </button>
+                    ))}
+                  </div>
+                ) : (
+                  <div className="tcg-finder-empty">{tcgdexSearching ? 'Consultando a base de cartas...' : 'Os resultados da pesquisa aparecerão aqui. A base TCGdex é gratuita e não exige chave de API.'}</div>
+                )}
+                <button type="button" className="ghost small-btn" onClick={() => setProductModalSection('details')}>Continuar com cadastro manual</button>
+              </section>
+            )}
+
+            {productModalSection === 'details' && (
+              <div className="role-note">
+                <strong><Sparkles size={14} style={{ verticalAlign: 'middle' }} /> Dados preenchidos pela TCGdex</strong>
+                <p style={{ margin: '4px 0 0' }}>Revise nome, coleção, raridade, descrição e imagem. Preço, estoque, idioma real e condição da sua cópia são definidos por você.</p>
+              </div>
+            )}
+
+            {productModalSection === 'details' && <form onSubmit={handleSaveProduct}>
               <div className="admin-form-grid">
                 <label className="field full">
                   <span>Nome do produto *</span>
@@ -877,13 +962,22 @@ export const AdminPage: React.FC = () => {
                     onChange={(e) => setFormState({ ...formState, set_name: e.target.value })}
                   />
                 </label>
+                <label className="field">
+                  <span>Raridade</span>
+                  <input
+                    value={formState.rarity}
+                    onChange={(e) => setFormState({ ...formState, rarity: e.target.value })}
+                    placeholder="Ex.: Ultra Rara, Ilustração Rara"
+                  />
+                </label>
                 <label className="field full">
-                  <span>URL de foto própria/autorizada (opcional)</span>
+                  <span>URL da imagem da carta (preenchida pela TCGdex; editável)</span>
                   <input
                     placeholder="https://..."
                     value={formState.image_url}
                     onChange={(e) => setFormState({ ...formState, image_url: e.target.value })}
                   />
+                  {formState.image_url && <img className="admin-image-preview" src={formState.image_url} alt="Prévia da carta" onError={(e) => { e.currentTarget.style.display = 'none'; }} />}
                 </label>
                 <label className="field full">
                   <span>Descrição</span>
@@ -909,7 +1003,7 @@ export const AdminPage: React.FC = () => {
                   Salvar produto
                 </button>
               </div>
-            </form>
+            </form>}
           </div>
         </div>
       )}

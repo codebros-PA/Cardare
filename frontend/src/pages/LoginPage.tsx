@@ -4,6 +4,7 @@ import { api } from '../services/api';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
 import { BrandSymbol } from '../components/MascotSvg';
+import { DEMO_ADMIN_EMAIL, DEMO_ADMIN_PASSWORD } from '../services/demoApi';
 
 export const LoginPage: React.FC = () => {
   const [mode, setMode] = useState<'login' | 'register' | 'forgot'>('login');
@@ -78,6 +79,14 @@ export const LoginPage: React.FC = () => {
         <p>
           Acompanhe seus pedidos, converse diretamente com a loja e gerencie seus dados.
         </p>
+
+        {import.meta.env.DEV && mode === 'login' && (
+          <div className="demo-login-card">
+            <div><strong>Acesso de demonstração</strong><small>Funciona localmente sem configurar Supabase ou iniciar o backend Python.</small></div>
+            <div className="demo-login-credentials"><span><b>E-mail</b> {DEMO_ADMIN_EMAIL}</span><span><b>Senha</b> {DEMO_ADMIN_PASSWORD}</span></div>
+            <button type="button" className="ghost small-btn" onClick={() => { setEmail(DEMO_ADMIN_EMAIL); setPassword(DEMO_ADMIN_PASSWORD); }}>Preencher acesso demo</button>
+          </div>
+        )}
 
         {mode !== 'forgot' && (
           <div className="tabs">

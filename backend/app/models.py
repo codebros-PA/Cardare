@@ -360,3 +360,13 @@ class StoreSettings(Base):
     local_delivery_fee_cents = Column(Integer, default=1500)  # R$ 15,00 provisório editável
     national_shipping_enabled = Column(Boolean, default=True)
     national_shipping_fee_cents = Column(Integer, default=2990)  # R$ 29,90 provisório editável
+    # Conteúdo institucional da página "Sobre nós", editável pelo painel.
+    about_heading = Column(String(180), default="Uma loja feita por quem ama Pokémon TCG.")
+    about_intro = Column(Text, default="A Cardare TCG Shop nasceu para aproximar jogadores, colecionadores e apaixonados pelo universo Pokémon TCG.")
+    about_story = Column(Text, default="Estamos em Valparaíso de Goiás, Goiás, e queremos construir um espaço de confiança para encontrar cartas, descobrir novidades, fortalecer coleções e compartilhar a paixão pelo jogo.")
+    owner_name = Column(String(120), default="")
+    owner_role = Column(String(120), default="Proprietário")
+    owner_bio = Column(Text, default="Apresente aqui a história do proprietário e a inspiração para criar a Cardare.")
+    owner_photo_url = Column(String(600), default="")
+    owner_quote = Column(String(300), default="Cada coleção tem uma história. Queremos fazer parte da sua.")
+    owner_highlights = Column(Text, default="Atendimento próximo\nCuradoria de cartas e colecionáveis\nComunidade Pokémon TCG")

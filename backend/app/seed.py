@@ -19,7 +19,7 @@ def seed_database(db: Session) -> None:
         db.add(customer_role)
     db.flush()
 
-    # 2. Admin inicial + Cliente de demonstração
+    # 2. Admin inicial (credenciais definidas por variáveis de ambiente)
     if not db.query(User).filter(User.email == settings.INITIAL_ADMIN_EMAIL).first():
         db.add(
             User(
@@ -31,16 +31,6 @@ def seed_database(db: Session) -> None:
             )
         )
 
-    if not db.query(User).filter(User.email == "cliente@cardaretcg.com").first():
-        db.add(
-            User(
-                name="Mariana Costa (Cliente Demo)",
-                email="cliente@cardaretcg.com",
-                phone="(61) 99999-0000",
-                password_hash=hash_password("Cliente@123"),
-                role_id=customer_role.id,
-            )
-        )
 
     # 3. Store Settings
     if not db.query(StoreSettings).first():

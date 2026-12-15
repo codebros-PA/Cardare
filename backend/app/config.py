@@ -16,8 +16,8 @@ class Settings(BaseSettings):
     RESERVATION_TTL_MINUTES: int = 30
 
     # Admin inicial (apenas seed inicial)
-    INITIAL_ADMIN_EMAIL: str = os.getenv("INITIAL_ADMIN_EMAIL", "admin@cardaretcg.com")
-    INITIAL_ADMIN_PASSWORD: str = os.getenv("INITIAL_ADMIN_PASSWORD", "Admin@Cardare2026")
+    INITIAL_ADMIN_EMAIL: str = os.getenv("INITIAL_ADMIN_EMAIL", "admin@cardare.demo")
+    INITIAL_ADMIN_PASSWORD: str = os.getenv("INITIAL_ADMIN_PASSWORD", "CardareDemo2026!")
     INITIAL_ADMIN_NAME: str = os.getenv("INITIAL_ADMIN_NAME", "Administrador Cardare")
 
     class Config:

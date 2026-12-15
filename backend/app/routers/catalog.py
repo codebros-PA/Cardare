@@ -41,6 +41,7 @@ def serialize_product(p: Product) -> dict:
         finish=p.finish or "",
         condition_notes=p.condition_notes or "",
         image_url=p.image_url or "",
+        external_tcgdex_id=p.external_tcgdex_id or "",
         cover_gradient=p.cover_gradient or "linear-gradient(145deg,#4932a5,#a993ed)",
         glyph=p.glyph or "✦",
     ).model_dump()
@@ -73,6 +74,15 @@ def get_store_info(db: Session = Depends(get_db)):
         "local_delivery_fee_cents": st.local_delivery_fee_cents,
         "national_shipping_enabled": st.national_shipping_enabled,
         "national_shipping_fee_cents": st.national_shipping_fee_cents,
+        "about_heading": st.about_heading,
+        "about_intro": st.about_intro,
+        "about_story": st.about_story,
+        "owner_name": st.owner_name,
+        "owner_role": st.owner_role,
+        "owner_bio": st.owner_bio,
+        "owner_photo_url": st.owner_photo_url,
+        "owner_quote": st.owner_quote,
+        "owner_highlights": st.owner_highlights,
     }
 
 

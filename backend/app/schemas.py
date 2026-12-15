@@ -29,6 +29,12 @@ class ProfileUpdateRequest(BaseModel):
     phone: str = Field(default="", max_length=40)
 
 
+class AdminAccountUpdate(BaseModel):
+    current_password: str = Field(..., min_length=1, max_length=128)
+    email: str = Field(..., min_length=5, max_length=180)
+    new_password: Optional[str] = Field(default=None, min_length=8, max_length=128)
+
+
 class ForgotPasswordRequest(BaseModel):
     email: str = Field(..., min_length=5, max_length=180)
 
@@ -113,6 +119,7 @@ class ProductUpdate(BaseModel):
     language: Optional[str] = Field(default=None, max_length=40)
     finish: Optional[str] = Field(default=None, max_length=40)
     condition_notes: Optional[str] = Field(default=None, max_length=1000)
+    external_tcgdex_id: Optional[str] = Field(default=None, max_length=80)
     image_url: Optional[str] = Field(default=None, max_length=500)
     cover_gradient: Optional[str] = Field(default=None, max_length=160)
     glyph: Optional[str] = Field(default=None, max_length=10)
@@ -149,6 +156,7 @@ class ProductOut(BaseModel):
     finish: str
     condition_notes: str
     image_url: str
+    external_tcgdex_id: str = ""
     cover_gradient: str
     glyph: str
 
@@ -223,3 +231,12 @@ class StoreSettingsUpdate(BaseModel):
     local_delivery_fee_cents: Optional[int] = Field(default=None, ge=0)
     national_shipping_enabled: Optional[bool] = None
     national_shipping_fee_cents: Optional[int] = Field(default=None, ge=0)
+    about_heading: Optional[str] = Field(default=None, max_length=180)
+    about_intro: Optional[str] = Field(default=None, max_length=1200)
+    about_story: Optional[str] = Field(default=None, max_length=4000)
+    owner_name: Optional[str] = Field(default=None, max_length=120)
+    owner_role: Optional[str] = Field(default=None, max_length=120)
+    owner_bio: Optional[str] = Field(default=None, max_length=2000)
+    owner_photo_url: Optional[str] = Field(default=None, max_length=600)
+    owner_quote: Optional[str] = Field(default=None, max_length=300)
+    owner_highlights: Optional[str] = Field(default=None, max_length=1200)

@@ -1,3 +1,4 @@
+import { demoRequest } from './demoApi';
 import {
   Category,
   Conversation,
@@ -26,29 +27,29 @@ async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
     'Content-Type': 'application/json',
     ...(options.headers as Record<string, string>),
   };
-  if (token) {
-    headers['Authorization'] = `Bearer ${token}`;
-  }
+  if (token) headers['Authorization'] = `Bearer ${token}`;
 
-  const res = await fetch(`${API_BASE}${path}`, {
-    ...options,
-    headers,
-  });
-
-  if (!res.ok) {
-    let detail = 'Ocorreu um erro na comunicação com o servidor.';
-    try {
-      const errData = await res.json();
-      if (errData?.detail) {
-        detail = typeof errData.detail === 'string' ? errData.detail : JSON.stringify(errData.detail);
-      }
-    } catch {
-      // ignora erro de parse
+  try {
+    const res = await fetch(`${API_BASE}${path}`, { ...options, headers });
+    if (!res.ok) {
+      const raw = await res.text();
+      let parsed: any = null;
+      try { parsed = raw ? JSON.parse(raw) : null; } catch { /* proxy Vite sem backend costuma devolver texto */ }
+      if (res.status >= 500 && !parsed) return demoRequest<T>(path, options);
+      const detail = parsed?.detail
+        ? (typeof parsed.detail === 'string' ? parsed.detail : JSON.stringify(parsed.detail))
+        : 'Ocorreu um erro na comunicação com o servidor.';
+      throw new Error(detail);
     }
-    throw new Error(detail);
+    const raw = await res.text();
+    try { return JSON.parse(raw) as T; }
+    catch { return demoRequest<T>(path, options); }
+  } catch (error) {
+    // O npm start inicia um protótipo local sem exigir Python ou Supabase.
+    // Só usa o armazenamento local quando a API não está disponível ou o Vite devolve o index.html para /api.
+    if (error instanceof TypeError || error instanceof SyntaxError) return demoRequest<T>(path, options);
+    throw error;
   }
-
-  return res.json() as Promise<T>;
 }
 
 export const api = {
@@ -221,14 +222,62 @@ export const api = {
       method: 'PATCH',
       body: JSON.stringify(data),
     }),
-  adminSearchTcgdex: (q: string) =>
-    request<{
-      results: {
-        tcgdex_id: string;
-        name: string;
-        local_id: string;
-        set_hint: string;
-        reference_preview: string;
-      }[];
-    }>(`/api/admin/tcgdex/search?q=${encodeURIComponent(q)}`),
+  adminSearchTcgdex: async (q: string) => {
+    type BriefCard = { id: string; name: string; localId: string; image?: string };
+    const searchCards = async (language: string): Promise<Array<BriefCard & { language: string }>> => {
+      const url = new URL(`https://api.tcgdex.net/v2/${language}/cards`);
+      url.searchParams.set('name', q.trim());
+      const response = await fetch(url.toString());
+      if (!response.ok) throw new Error('A base de cartas não respondeu.');
+      const cards = await response.json() as BriefCard[];
+      return cards.map((card) => ({ ...card, language }));
+    };
+    const localized = await Promise.allSettled([searchCards('pt'), searchCards('en')]);
+    const merged = new Map<string, BriefCard & { language: string }>();
+    localized.forEach((entry) => {
+      if (entry.status === 'fulfilled') {
+        entry.value.forEach((card) => {
+          // Prioriza a ficha em português quando a mesma impressão existe nos dois idiomas.
+          if (!merged.has(card.id) || card.language === 'pt') merged.set(card.id, card);
+        });
+      }
+    });
+    if (merged.size === 0) throw new Error('Não foi possível consultar a TCGdex.');
+    return {
+      results: Array.from(merged.values()).map((item) => ({
+        tcgdex_id: item.id,
+        tcgdex_lang: item.language,
+        name: item.name,
+        local_id: String(item.localId ?? ''),
+        set_hint: item.id.split('-')[0].toUpperCase(),
+        rarity: '',
+        reference_preview: item.image ? `${item.image.replace(/\/$/, '')}/low.webp` : '',
+        image_url: item.image ? `${item.image.replace(/\/$/, '')}/high.webp` : '',
+      })),
+    };
+  },
+  getTcgdexCardDetail: async (cardId: string, language = 'pt') => {
+    const response = await fetch(`https://api.tcgdex.net/v2/${language}/cards/${encodeURIComponent(cardId)}`);
+    if (!response.ok) throw new Error('Não foi possível carregar os detalhes desta carta.');
+    const detail = await response.json() as any;
+    const description = [
+      detail?.description,
+      detail?.effect,
+      ...(Array.isArray(detail?.abilities) ? detail.abilities.map((a: any) => `${a.name || ''}: ${a.effect || ''}`) : []),
+      ...(Array.isArray(detail?.attacks) ? detail.attacks.map((a: any) => `${a.name || ''}${a.damage ? ` (${a.damage})` : ''}: ${a.effect || ''}`) : []),
+    ].filter(Boolean).join('\n\n');
+    return {
+      id: detail.id as string,
+      name: detail.name as string,
+      localId: String(detail.localId ?? ''),
+      setName: detail.set?.name || '',
+      rarity: detail.rarity || '',
+      category: detail.category || '',
+      description: description || `Carta Pokémon TCG ${detail.name}.`,
+      finish: detail.variants?.holo ? 'Holo' : detail.variants?.reverse ? 'Reverse Holo' : 'Normal',
+      image_url: detail.image ? `${String(detail.image).replace(/\/$/, '')}/high.webp` : '',
+    };
+  },
+  adminUpdateAccount: (data: { current_password: string; email: string; new_password?: string }) =>
+    request<User>('/api/admin/account', { method: 'POST', body: JSON.stringify(data) }),
 };
