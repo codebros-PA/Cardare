@@ -211,6 +211,7 @@ class CreateOrderRequest(BaseModel):
     fulfillment_type: Literal["pickup", "local_delivery", "national_shipping"] = "pickup"
     shipping_address: Optional[ShippingAddressIn] = None
     customer_note: str = Field(default="", max_length=500)
+    shipping_service_id: Optional[int] = None
 
 
 class OrderStatusUpdateRequest(BaseModel):

@@ -1,8 +1,10 @@
 import json
 import secrets
+import httpx
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.orm import Session
 from app.database import get_db
+from app.config import settings
 from app.models import Order, OrderItem, Product, StoreSettings, User
 from app.schemas import CreateOrderRequest
 from app.security import get_current_user, sanitize_text
@@ -63,7 +65,7 @@ def serialize_order(o: Order) -> dict:
 
 
 @router.post("", status_code=status.HTTP_201_CREATED)
-def create_order(
+async def create_order(
     payload: CreateOrderRequest,
     current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db),
@@ -94,6 +96,26 @@ def create_order(
         if not payload.shipping_address or not payload.shipping_address.zip_code.strip():
             raise HTTPException(status_code=400, detail="Informe o endereço e CEP para envio.")
         shipping_cents = store.national_shipping_fee_cents if store else 2990
+        if payload.shipping_service_id is not None:
+            token = settings.MELHOR_ENVIO_TOKEN.strip()
+            if not token:
+                raise HTTPException(status_code=503, detail="A cotação selecionada não pode ser validada: Melhor Envio não está configurado.")
+            cep_to = "".join(ch for ch in payload.shipping_address.zip_code if ch.isdigit())
+            base = "https://sandbox.melhorenvio.com.br" if settings.MELHOR_ENVIO_MODE.lower() == "sandbox" else "https://melhorenvio.com.br"
+            quote_body = {"from": {"postal_code": settings.SHIPPING_ORIGIN_ZIP}, "to": {"postal_code": cep_to}, "products": [{"id": "cardare-order", "width": 20, "height": 4, "length": 15, "weight": 0.35, "insurance_value": 100, "quantity": sum(max(1, int(i.quantity)) for i in payload.items)}], "options": {"receipt": False, "own_hand": False}}
+            try:
+                async with httpx.AsyncClient(timeout=18.0) as client:
+                    quote_response = await client.post(f"{base}/api/v2/me/shipment/calculate", json=quote_body, headers={"Authorization": f"Bearer {token}", "Accept": "application/json", "Content-Type": "application/json", "User-Agent": "CardareTCGShop/2.2"})
+                quote_response.raise_for_status()
+                available = quote_response.json()
+                selected = next((q for q in available if isinstance(q, dict) and str(q.get("id")) == str(payload.shipping_service_id) and q.get("price") is not None and not q.get("error")), None)
+                if not selected:
+                    raise HTTPException(status_code=409, detail="A opção de frete selecionada não está mais disponível. Calcule novamente.")
+                shipping_cents = int(round(float(str(selected["price"]).replace(",", ".")) * 100))
+            except HTTPException:
+                raise
+            except (httpx.HTTPError, ValueError, TypeError) as exc:
+                raise HTTPException(status_code=502, detail="Não foi possível validar novamente o frete escolhido.") from exc
 
     # Agrega quantidades caso o mesmo product_id venha repetido
     merged_qty = {}

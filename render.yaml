@@ -16,5 +16,13 @@ services:
         sync: false
       - key: INITIAL_ADMIN_NAME
         value: Administrador Cardare
-      - key: POKEMON_TCG_API_KEY
+      - key: SCRYDEX_API_KEY
         sync: false
+      - key: SCRYDEX_TEAM_ID
+        sync: false
+      - key: MELHOR_ENVIO_TOKEN
+        sync: false
+      - key: MELHOR_ENVIO_MODE
+        value: sandbox
+      - key: SHIPPING_ORIGIN_ZIP
+        value: "72871061"

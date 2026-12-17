@@ -603,3 +603,23 @@ img, svg { max-width: 100%; }
   .pix-timer { align-items:flex-start; }
   .pix-timer > span { max-width:90px; }
 }
+
+/* V6 — microinterações suaves e acessibilidade mobile-first */
+:root { color-scheme: light; }
+button, a, input, textarea, select, .product-card, .fulfillment-card { -webkit-tap-highlight-color: transparent; }
+button, a, .product-card, .fulfillment-card { transition: transform .18s ease, box-shadow .18s ease, background-color .18s ease, border-color .18s ease; }
+button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-visible { outline: 3px solid rgba(115, 94, 210, .42); outline-offset: 2px; }
+@media (hover: hover) and (pointer: fine) {
+  .product-card:hover { transform: translateY(-3px); }
+  button:not(:disabled):hover { filter: brightness(1.035); }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+}
+@media (max-width: 640px) {
+  .wrap { padding-left: 16px; padding-right: 16px; }
+  .checkout-grid { gap: 14px; }
+  .admin-card, .auth-card { border-radius: 18px; }
+  input, textarea, select { font-size: 16px; }
+  .fulfillment-card { min-height: 64px; }
+}

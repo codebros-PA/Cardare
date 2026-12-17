@@ -28,6 +28,9 @@ export const CheckoutPage: React.FC = () => {
   const [customerNote, setCustomerNote] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [paymentMethod, setPaymentMethod] = useState<'pix' | 'card_on_delivery'>('pix');
+  const [shippingQuotes, setShippingQuotes] = useState<Array<{id:number;name:string;company?:string;price:string;delivery_time:number}>>([]);
+  const [quoteLoading, setQuoteLoading] = useState(false);
+  const [selectedQuote, setSelectedQuote] = useState<number | null>(null);
 
   useEffect(() => {
     api.getStoreInfo().then(setStoreInfo);
@@ -82,7 +85,17 @@ export const CheckoutPage: React.FC = () => {
       ? storeInfo?.local_delivery_fee_cents ?? 1500
       : storeInfo?.national_shipping_fee_cents ?? 2990;
 
-  const totalCents = subtotalCents + shippingCents;
+  const chosenQuote = shippingQuotes.find((quote) => quote.id === selectedQuote);
+  const effectiveShippingCents = fulfillment === 'national_shipping' && chosenQuote ? Math.round(Number(chosenQuote.price.replace(',', '.')) * 100) : shippingCents;
+  const totalCents = subtotalCents + effectiveShippingCents;
+
+  const handleShippingQuote = async () => {
+    if (address.zip_code.replace(/\D/g, '').length !== 8) { showToast('Informe um CEP válido com 8 dígitos.'); return; }
+    setQuoteLoading(true);
+    try { const result = await api.quoteShipping(address.zip_code.replace(/\D/g, '')); setShippingQuotes(result.quotes); setSelectedQuote(result.quotes[0]?.id ?? null); if (!result.quotes.length) showToast('Nenhuma modalidade disponível para esse CEP.'); }
+    catch (err: any) { showToast(err.message || 'Não foi possível calcular o frete.'); }
+    finally { setQuoteLoading(false); }
+  };
 
   const handleCheckoutSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -93,6 +106,7 @@ export const CheckoutPage: React.FC = () => {
         fulfillment_type: fulfillment,
         shipping_address: fulfillment === 'pickup' ? undefined : address,
         customer_note: customerNote,
+        shipping_service_id: selectedQuote,
       });
       await api.createManualPaymentIntent(order.order_code, paymentMethod);
       clearCart();
@@ -182,6 +196,19 @@ export const CheckoutPage: React.FC = () => {
                   onChange={(e) => setAddress({ ...address, zip_code: e.target.value })}
                 />
               </label>
+              {fulfillment === 'national_shipping' && (
+                <div className="field full">
+                  <button type="button" className="secondary-btn" onClick={handleShippingQuote} disabled={quoteLoading}>
+                    {quoteLoading ? 'Calculando PAC / SEDEX...' : 'Calcular frete com Melhor Envio'}
+                  </button>
+                  {shippingQuotes.map((quote) => (
+                    <label key={quote.id} className={`fulfillment-card ${selectedQuote === quote.id ? 'selected' : ''}`} style={{ marginTop: 8 }}>
+                      <input type="radio" name="shippingQuote" checked={selectedQuote === quote.id} onChange={() => setSelectedQuote(quote.id)} />
+                      <span><strong>{quote.name} · {formatBRL(Math.round(Number(quote.price.replace(',', '.')) * 100))}</strong><small>{quote.company || 'Transportadora'} · {quote.delivery_time} dias úteis</small></span>
+                    </label>
+                  ))}
+                </div>
+              )}
               <label className="field">
                 <span>Bairro *</span>
                 <input
@@ -263,7 +290,7 @@ export const CheckoutPage: React.FC = () => {
             </div>
             <div>
               <span>Entrega / Retirada</span>
-              <span>{shippingCents === 0 ? 'Grátis' : formatBRL(shippingCents)}</span>
+              <span>{effectiveShippingCents === 0 ? 'Grátis' : formatBRL(effectiveShippingCents)}</span>
             </div>
             <div className="grand-total">
               <span>Total</span>

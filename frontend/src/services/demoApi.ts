@@ -52,9 +52,9 @@ const initialDb = (): DemoDb => {
   });
   const store: StoreInfo = {
     store_name: 'Cardare TCG Shop', tagline: 'Sua próxima carta favorita está aqui.', legal_name: '', cnpj: '',
-    address_line: 'Valparaíso de Goiás - GO', access_instructions: 'Informações detalhadas de retirada serão confirmadas com a equipe.',
+    address_line: 'Rua 61, Quadra 83, Lote 27B, Sala 5 (Sobreloja Jardim Céu Azul, 2ª Etapa), Valparaíso de Goiás - GO, 72871-061', access_instructions: 'Informações detalhadas de retirada serão confirmadas com a equipe.',
     opening_hours: 'Atendimento online. Horários presenciais a confirmar.', whatsapp_number: '556198911356', whatsapp_display: '(61) 98911-1356',
-    instagram_handle: '@cardaretcg', contact_email: 'contato@cardaretcg.com', maps_url: 'https://www.google.com/maps/search/?api=1&query=Valparaiso+de+Goias+GO',
+    instagram_handle: '@cardaretcg', contact_email: 'contato@cardaretcg.com', maps_url: 'https://www.google.com/maps/search/?api=1&query=Rua+61+Quadra+83+Lote+27B+Sala+5+Jardim+Ceu+Azul+Valparaiso+de+Goias+GO+72871-061',
     pickup_enabled: true, pickup_instructions: 'Retirada mediante combinação prévia com a loja.', local_delivery_enabled: true,
     local_delivery_fee_cents: 1500, national_shipping_enabled: true, national_shipping_fee_cents: 2990,
     about_heading: 'Uma loja feita por quem ama Pokémon TCG.',
@@ -299,8 +299,29 @@ export async function demoRequest<T>(path: string, options: RequestInit = {}): P
     order.payments.push(payment); writeDb(db); result = { payment, message: 'Link salvo no protótipo local.' };
   } else if (pathname === '/api/admin/store-settings' && method === 'PATCH') {
     db.store = { ...db.store, ...body }; writeDb(db); result = { message: 'Dados da loja salvos neste navegador.' };
+  } else if (pathname === '/api/admin/tcgdex/search') {
+    const url = new URL('https://api.tcgdex.net/v2/pt/cards');
+    const term = new URLSearchParams(window.location.search).get('q') || '';
+    url.searchParams.set('name', term.trim()); url.searchParams.set('pagination:itemsPerPage', '60');
+    const res = await fetch(url.toString());
+    if (!res.ok) throw new Error('TCGdex não respondeu. Tente novamente.');
+    let rows = await res.json() as any[];
+    if (!Array.isArray(rows) || !rows.length) {
+      const fallback = new URL('https://api.tcgdex.net/v2/en/cards'); fallback.searchParams.set('name', term.trim()); fallback.searchParams.set('pagination:itemsPerPage', '60');
+      const second = await fetch(fallback.toString()); if (second.ok) rows = await second.json() as any[];
+    }
+    result = { results: (Array.isArray(rows) ? rows : []).map((card: any) => ({ tcgdex_id: card.id, tcgdex_lang: 'pt', name: card.name, local_id: String(card.localId || ''), set_hint: String(card.id || '').split('-')[0].toUpperCase(), rarity: '', reference_preview: card.image ? `${card.image.replace(/\/$/, '')}/low.webp` : '', image_url: card.image ? `${card.image.replace(/\/$/, '')}/high.webp` : '' })) };
+  } else if (pathname.startsWith('/api/admin/tcgdex/card/')) {
+    const cardId = decodeURIComponent(pathname.split('/').pop() || '');
+    const lang = new URLSearchParams(window.location.search).get('lang') || 'pt';
+    let res = await fetch(`https://api.tcgdex.net/v2/${lang}/cards/${encodeURIComponent(cardId)}`);
+    if (!res.ok) res = await fetch(`https://api.tcgdex.net/v2/en/cards/${encodeURIComponent(cardId)}`);
+    if (!res.ok) throw new Error('Não foi possível carregar os detalhes da carta.');
+    result = { card: await res.json() };
+  } else if (pathname === '/api/shipping/quote') {
+    throw new Error('Cotação automática requer o backend conectado e MELHOR_ENVIO_TOKEN configurado.');
   } else if (pathname === '/api/admin/sealed-products/search') {
-    throw new Error('A busca de produtos lacrados precisa do backend conectado e da chave POKEMON_TCG_API_KEY configurada. O modo demonstração continua funcionando para cadastro manual e TCG Finder.');
+    throw new Error('A busca de produtos lacrados precisa do backend conectado e das credenciais SCRYDEX_API_KEY e SCRYDEX_TEAM_ID configuradas. O modo demonstração continua funcionando para cadastro manual e TCG Finder.');
   } else if (pathname === '/api/admin/account' && method === 'POST') {
     const admin = currentUser(db);
     if (!admin) throw new Error('Apenas o administrador pode alterar as credenciais.');

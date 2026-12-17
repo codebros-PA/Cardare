@@ -1,4 +1,4 @@
-# Cardare TCG Shop — V5
+# Cardare TCG Shop — V6
 
 Loja de Pokémon TCG mobile-first, com frontend em React + TypeScript e backend FastAPI. O catálogo não traz produtos fictícios: começa vazio para você cadastrar as cartas reais da Cardare.
 
@@ -17,7 +17,7 @@ Acesse `http://localhost:5173`.
 - E-mail: `admin@cardare.demo`
 - Senha: `CardareDemo2026!`
 
-No modo local, login, catálogo, cadastro, dados institucionais, pedidos e fluxo de pagamento ficam no armazenamento do navegador (`localStorage`). Nenhuma conta bancária, cobrança real ou Supabase é acessado. Limpar os dados do site reinicia a demonstração.
+No modo local, login, catálogo, cadastro, dados institucionais, pedidos e fluxo de pagamento ficam no armazenamento do navegador (`localStorage`). TCG Finder consulta TCGdex diretamente mesmo sem backend. Nenhuma conta bancária, cobrança real ou Supabase é acessado. Limpar os dados do site reinicia a demonstração.
 
 ## Funcionalidades V4
 
@@ -32,6 +32,14 @@ No modo local, login, catálogo, cadastro, dados institucionais, pedidos e fluxo
 - Envio de comprovante por imagem ou PDF (até 2 MB) e conferência manual pela loja.
 - Opção de cartão na maquininha no momento da entrega ou retirada, sem coletar dados de cartão no site.
 
+## Atualizações V6
+
+- TCG Finder corrigido: busca no backend com filtro TCGdex, tenta pt/en e fallback `like:`, cache de 10 minutos e endpoint separado para detalhes da impressão. No modo `npm start` offline do backend, a demonstração consulta TCGdex diretamente.
+- Produtos lacrados usam Scrydex (`/pokemon/v1/sealed`) com `SCRYDEX_API_KEY` e `SCRYDEX_TEAM_ID`, que retorna nome, tipo, expansão e imagens. Não existe catálogo oficial público da Pokémon Company para todos os ETBs/decks; Scrydex é terceiro e exige credenciais.
+- Cotação Melhor Envio no checkout, com CEP de origem Cardare `72871-061`, CEP destino, embalagem de referência e escolha de serviço. O pedido valida novamente a modalidade/preço no servidor antes de gravar. Requer `MELHOR_ENVIO_TOKEN`; inicia em sandbox.
+- Endereço da loja atualizado para Rua 61, Quadra 83, Lote 27B, Sala 5 (Sobreloja Jardim Céu Azul, 2ª Etapa), Valparaíso de Goiás - GO, 72871-061.
+- Microinterações, foco de teclado, respeito a `prefers-reduced-motion` e ajustes de toque em celular.
+
 ## Atualizações V5
 
 - Identidade visual oficial da Cardare aplicada a partir dos dois arquivos de imagem fornecidos: logo circular no cabeçalho/login/painel e mascote na página inicial.
@@ -40,13 +48,17 @@ No modo local, login, catálogo, cadastro, dados institucionais, pedidos e fluxo
 - Edição de produto com agrupamento dos campos, validação de preço/custo/promoção/estoque e opção para remover ou substituir a imagem.
 - Busca opcional de produtos lacrados (Elite Trainer Box, Starter Deck, Booster Box, tins e coleções) por catálogo externo. A fonte não é uma API oficial da The Pokémon Company; serve como catálogo auxiliar para preencher nome, edição, imagem e metadados. O preço e o estoque da Cardare continuam definidos manualmente.
 
-### Habilitar a busca de produtos lacrados
+### APIs externas e credenciais necessárias
 
-1. Crie uma chave gratuita/trial na [documentação do catálogo Pokémon TCG](https://pokemontcgapi.com/docs/api/sealed). A documentação informa 800 créditos por 30 dias no trial após confirmação do e-mail, sem cartão; consulte os termos e limites vigentes antes de usar.
-2. No ambiente do backend, configure `POKEMON_TCG_API_KEY` como secret/variável de ambiente. Não coloque a chave em `frontend/.env`, no código TypeScript ou no GitHub.
-3. Reinicie o backend. No cadastro de produtos, abra **Produtos lacrados** e pesquise `Elite Trainer Box`, `Starter Deck`, `Booster Box`, ou o nome de uma coleção.
+**TCGdex (cartas avulsas):** sem chave. A integração consulta primeiro português e depois inglês, com fallback de filtro. Endpoints `https://api.tcgdex.net/v2/{lang}/cards?name=...` e `/cards/{id}`. A fonte é comunitária/open-source, não afiliada à Pokémon Company. Documentação: https://tcgdex.dev/pt-br/rest/cards.
 
-Sem chave configurada, a busca avisa que precisa do backend e a loja continua funcionando com cadastro manual e TCG Finder/TCGdex para cartas avulsas.
+**Scrydex (ETBs, boosters, booster boxes, tins e outros lacrados):** configure `SCRYDEX_API_KEY` e `SCRYDEX_TEAM_ID` no ambiente do backend. Usa `GET https://api.scrydex.com/pokemon/v1/sealed` com `q`, `page`, `page_size` e cabeçalhos `X-Api-Key`/`X-Team-ID`. Documentação: https://scrydex.com/docs/pokemon/sealed. É um catálogo de terceiros; confirme plano, limites e licença para imagens antes de publicar.
+
+**Melhor Envio (frete):** configure `MELHOR_ENVIO_TOKEN` no backend e `MELHOR_ENVIO_MODE=sandbox` para testes. O checkout consulta `POST /api/v2/me/shipment/calculate`, exibe modalidades/preços/prazos e o backend recalcula a opção selecionada ao criar o pedido. Origem configurada: `SHIPPING_ORIGIN_ZIP=72871061`. A embalagem atual é referência inicial (20 × 15 × 4 cm, 350 g por item); ajuste dimensões/peso reais no código antes de cobrar frete real. Gere token e faça OAuth conforme portal oficial: https://melhorenvio.com.br/painel/cliente/aplicativos.
+
+**Correios direto:** API Preço e API Prazo são oficiais, porém restritas a clientes com contrato e serviços de API habilitados. A Cardare ainda não usa essas rotas diretamente; Melhor Envio é o agregador recomendado para iniciar. Documentação oficial: https://www.correios.com.br/atendimento/developers/manuais/manual-api-preco-1 e https://www.correios.com.br/atendimento/developers/manuais/manual-api-prazo.
+
+**Importante:** nenhuma chave privada pode ser criada ou ativada por este ZIP. Cadastre as credenciais nos secrets do Render/servidor, nunca no GitHub ou no frontend. Sem credenciais, o checkout mantém frete provisório e as buscas externas que exigem chave informam que precisam ser configuradas. Não use valores de cotação de teste em produção.
 
 ## Supabase (PostgreSQL)
 
@@ -74,7 +86,7 @@ Configure `VITE_API_URL` no frontend para apontar à API ou use o proxy do Vite 
 - **Pix:** a tela mostra a chave inserida em Admin → Pagamentos e aceita comprovante. O cronômetro é um prazo de instrução visual de 30 minutos; não é uma expiração bancária emitida pelo PSP. A Cardare precisa conferir a entrada no extrato para aprovar o pedido.
 - **Cartão:** é pagamento presencial na maquininha durante entrega/retirada. O administrador confirma no painel depois de receber.
 - Não há gateway de cartão, Pix automático, webhook ou conciliação bancária configurados. Para cobrança online automática, será necessário escolher um provedor e configurar credenciais e webhooks.
-- A taxa de envio continua sendo estimativa configurável, não cotação ao vivo de transportadora.
+- Com `MELHOR_ENVIO_TOKEN` configurado, o envio nacional passa a mostrar cotação ao vivo e revalidar a opção no servidor. Sem token, mantém o valor provisório configurável.
 
 ## Imagens e comprovantes
 

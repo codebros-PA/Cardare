@@ -103,6 +103,7 @@ export const api = {
     fulfillment_type: 'pickup' | 'local_delivery' | 'national_shipping';
     shipping_address?: Record<string, string>;
     customer_note?: string;
+    shipping_service_id?: number | null;
   }) => request<Order>('/api/orders', { method: 'POST', body: JSON.stringify(payload) }),
   getMyOrders: () => request<Order[]>('/api/orders/my'),
   getOrder: (orderCode: string) => request<Order>(`/api/orders/${orderCode}`),
@@ -222,40 +223,7 @@ export const api = {
       method: 'PATCH',
       body: JSON.stringify(data),
     }),
-  adminSearchTcgdex: async (q: string) => {
-    type BriefCard = { id: string; name: string; localId: string; image?: string };
-    const searchCards = async (language: string): Promise<Array<BriefCard & { language: string }>> => {
-      const url = new URL(`https://api.tcgdex.net/v2/${language}/cards`);
-      url.searchParams.set('name', q.trim());
-      const response = await fetch(url.toString());
-      if (!response.ok) throw new Error('A base de cartas não respondeu.');
-      const cards = await response.json() as BriefCard[];
-      return cards.map((card) => ({ ...card, language }));
-    };
-    const localized = await Promise.allSettled([searchCards('pt'), searchCards('en')]);
-    const merged = new Map<string, BriefCard & { language: string }>();
-    localized.forEach((entry) => {
-      if (entry.status === 'fulfilled') {
-        entry.value.forEach((card) => {
-          // Prioriza a ficha em português quando a mesma impressão existe nos dois idiomas.
-          if (!merged.has(card.id) || card.language === 'pt') merged.set(card.id, card);
-        });
-      }
-    });
-    if (merged.size === 0) throw new Error('Não foi possível consultar a TCGdex.');
-    return {
-      results: Array.from(merged.values()).map((item) => ({
-        tcgdex_id: item.id,
-        tcgdex_lang: item.language,
-        name: item.name,
-        local_id: String(item.localId ?? ''),
-        set_hint: item.id.split('-')[0].toUpperCase(),
-        rarity: '',
-        reference_preview: item.image ? `${item.image.replace(/\/$/, '')}/low.webp` : '',
-        image_url: item.image ? `${item.image.replace(/\/$/, '')}/high.webp` : '',
-      })),
-    };
-  },
+  adminSearchTcgdex: (q: string) => request<{ results: Array<{ tcgdex_id: string; tcgdex_lang: string; name: string; local_id: string; set_hint: string; rarity: string; reference_preview: string; image_url: string }> }>(`/api/admin/tcgdex/search?q=${encodeURIComponent(q.trim())}&lang=pt`),
   adminSearchSealedProducts: (q: string) => request<{
     results: Array<{
       product_id: string;
@@ -272,27 +240,22 @@ export const api = {
     total_count: number;
   }>(`/api/admin/sealed-products/search?q=${encodeURIComponent(q.trim())}`),
   getTcgdexCardDetail: async (cardId: string, language = 'pt') => {
-    const response = await fetch(`https://api.tcgdex.net/v2/${language}/cards/${encodeURIComponent(cardId)}`);
-    if (!response.ok) throw new Error('Não foi possível carregar os detalhes desta carta.');
-    const detail = await response.json() as any;
-    const description = [
-      detail?.description,
-      detail?.effect,
+    const payload = await request<{ card: any }>(`/api/admin/tcgdex/card/${encodeURIComponent(cardId)}?lang=${language}`);
+    const detail = payload.card;
+    const description = [detail?.description, detail?.effect,
       ...(Array.isArray(detail?.abilities) ? detail.abilities.map((a: any) => `${a.name || ''}: ${a.effect || ''}`) : []),
       ...(Array.isArray(detail?.attacks) ? detail.attacks.map((a: any) => `${a.name || ''}${a.damage ? ` (${a.damage})` : ''}: ${a.effect || ''}`) : []),
     ].filter(Boolean).join('\n\n');
-    return {
-      id: detail.id as string,
-      name: detail.name as string,
-      localId: String(detail.localId ?? ''),
-      setName: detail.set?.name || '',
-      rarity: detail.rarity || '',
-      category: detail.category || '',
+    return { id: detail.id as string, name: detail.name as string, localId: String(detail.localId ?? ''),
+      setName: detail.set?.name || '', rarity: detail.rarity || '', category: detail.category || '',
       description: description || `Carta Pokémon TCG ${detail.name}.`,
       finish: detail.variants?.holo ? 'Holo' : detail.variants?.reverse ? 'Reverse Holo' : 'Normal',
-      image_url: detail.image ? `${String(detail.image).replace(/\/$/, '')}/high.webp` : '',
-    };
+      image_url: detail.image ? `${String(detail.image).replace(/\/$/, '')}/high.webp` : '' };
   },
+  quoteShipping: (toZipCode: string, products?: Array<{ id: string; width: number; height: number; length: number; weight: number; insurance_value: number; quantity: number }>) =>
+    request<{ provider: string; quotes: Array<{ id: number; name: string; company?: string; price: string; delivery_time: number }> }>('/api/shipping/quote', {
+      method: 'POST', body: JSON.stringify({ to_zip_code: toZipCode, products }),
+    }),
   adminUpdateAccount: (data: { current_password: string; email: string; new_password?: string }) =>
     request<User>('/api/admin/account', { method: 'POST', body: JSON.stringify(data) }),
 };
