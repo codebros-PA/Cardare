@@ -11,6 +11,9 @@ class Settings(BaseSettings):
     ACCESS_TOKEN_EXPIRE_MINUTES: int = 60 * 24 * 7  # 7 dias
     FRONTEND_URL: str = os.getenv("FRONTEND_URL", "http://localhost:5173")
     BACKEND_PUBLIC_URL: str = os.getenv("BACKEND_PUBLIC_URL", "http://localhost:8000")
+    # Catálogo opcional de produtos lacrados (ETBs, decks, boosters e coleções).
+    # A chave permanece somente no backend, nunca no bundle do navegador.
+    POKEMON_TCG_API_KEY: str = os.getenv("POKEMON_TCG_API_KEY", "")
 
     # Reserva de estoque (minutos)
     RESERVATION_TTL_MINUTES: int = 30

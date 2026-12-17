@@ -1,5 +1,6 @@
-from fastapi import APIRouter, Depends, Query
+from fastapi import APIRouter, Depends, HTTPException, Query
 from fastapi.responses import PlainTextResponse, Response
+import httpx
 from sqlalchemy.orm import Session
 from app.config import settings
 from app.database import get_db
@@ -22,6 +23,65 @@ async def admin_tcgdex_lookup(
     """
     cards = await search_tcgdex_cards(q, lang=lang)
     return {"results": cards}
+
+
+@router.get("/api/admin/sealed-products/search")
+async def admin_sealed_product_lookup(
+    q: str = Query(..., min_length=2, max_length=100),
+    admin_user: User = Depends(require_admin),
+):
+    """Busca produtos lacrados em catálogo externo; a chave fica protegida no backend.
+
+    A fonte é independente e não é uma API oficial da The Pokémon Company.
+    Preços e estoque da loja nunca são preenchidos automaticamente.
+    """
+    api_key = settings.POKEMON_TCG_API_KEY.strip()
+    if not api_key:
+        raise HTTPException(
+            status_code=503,
+            detail=(
+                "Busca de produtos lacrados ainda não configurada. Crie uma chave em "
+                "pokemontcgapi.com e defina POKEMON_TCG_API_KEY nos secrets do backend."
+            ),
+        )
+
+    try:
+        async with httpx.AsyncClient(timeout=12.0) as client:
+            response = await client.get(
+                "https://api.pokemontcgapi.com/v1/sealed",
+                params={"q": q.strip(), "limit": 50, "lang": "en"},
+                headers={"X-Api-Key": api_key},
+            )
+        if response.status_code == 401:
+            raise HTTPException(status_code=502, detail="A chave do catálogo externo é inválida ou expirou.")
+        if response.status_code == 429:
+            raise HTTPException(status_code=503, detail="O limite temporário da API de produtos lacrados foi atingido. Tente mais tarde.")
+        response.raise_for_status()
+        payload = response.json()
+        rows = payload.get("data", []) if isinstance(payload, dict) else []
+        results = []
+        for item in rows[:50]:
+            if not isinstance(item, dict):
+                continue
+            results.append({
+                "product_id": str(item.get("id") or item.get("sku") or ""),
+                "sku": str(item.get("sku") or item.get("id") or ""),
+                "name": str(item.get("name") or ""),
+                "kind": str(item.get("kind") or ""),
+                "set_name": str(item.get("set_name") or ""),
+                "set_code": str(item.get("set_code") or ""),
+                "image_url": str(item.get("image_url") or ""),
+                "release_date": item.get("release_date"),
+                "pack_count": item.get("pack_count"),
+                "languages": item.get("languages") or [],
+            })
+        return {"results": results, "total_count": (payload.get("meta") or {}).get("total_count", len(results))}
+    except HTTPException:
+        raise
+    except httpx.HTTPError as exc:
+        raise HTTPException(status_code=502, detail="Não foi possível consultar o catálogo de produtos lacrados agora.") from exc
+    except (ValueError, TypeError):
+        raise HTTPException(status_code=502, detail="A API de produtos lacrados retornou uma resposta inválida.")
 
 
 @router.get("/robots.txt", response_class=PlainTextResponse)

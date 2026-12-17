@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { MessageSquare, Package, User as UserIcon, LogOut, Send } from 'lucide-react';
 import { api, formatBRL } from '../services/api';
@@ -43,6 +43,7 @@ export const AccountPage: React.FC = () => {
   const [messageInput, setMessageInput] = useState('');
   const [profileName, setProfileName] = useState('');
   const [profilePhone, setProfilePhone] = useState('');
+  const chatEndRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
     if (!authLoading && !user) {
@@ -62,6 +63,30 @@ export const AccountPage: React.FC = () => {
       }
     });
   }, [user]);
+
+  // Atualiza as conversas enquanto a aba estiver aberta, sem exigir que o cliente recarregue a página.
+  useEffect(() => {
+    if (!user || tab !== 'chat') return;
+    let active = true;
+    const refreshConversations = async () => {
+      try {
+        const latest = await api.getMyConversations();
+        if (!active) return;
+        setConversations(latest);
+        setActiveConvId((current) => current ?? latest[0]?.id ?? null);
+      } catch { /* mantém as mensagens já carregadas se a conexão oscilar */ }
+    };
+    refreshConversations();
+    const interval = window.setInterval(refreshConversations, 7000);
+    return () => { active = false; window.clearInterval(interval); };
+  }, [user?.id, tab]);
+
+  useEffect(() => {
+    const selected = conversations.find((conversation) => conversation.id === activeConvId);
+    if (tab === 'chat' && selected) {
+      chatEndRef.current?.scrollIntoView({ behavior: 'smooth', block: 'end' });
+    }
+  }, [activeConvId, conversations, tab]);
 
   if (authLoading || !user) {
     return <div className="wrap" style={{ padding: '40px 0' }}>Carregando sua conta...</div>;
@@ -255,27 +280,32 @@ export const AccountPage: React.FC = () => {
                     className={`thread-btn ${c.id === activeConvId ? 'active' : ''}`}
                     onClick={() => setActiveConvId(c.id)}
                   >
-                    <strong>{c.subject}</strong>
+                    <strong>{c.subject} {c.unread_by_customer > 0 ? `· ${c.unread_by_customer} nova(s)` : ''}</strong>
                     <small>{c.last_message || 'Sem mensagens'}</small>
+                    <small>{new Date(c.updated_at).toLocaleDateString('pt-BR')}</small>
                   </button>
                 ))}
               </aside>
 
               <div className="chat-main">
                 <div className="chat-top">
-                  {activeConv ? activeConv.subject : newSubject}
+                  <strong>{activeConv ? activeConv.subject : newSubject}</strong>
+                  <small style={{ display: 'block', color: 'var(--muted)', fontWeight: 500, marginTop: 3 }}>
+                    {activeConv?.order_code ? `Pedido ${activeConv.order_code} · ` : ''}A equipe da Cardare responderá por aqui.
+                  </small>
                 </div>
-                <div className="chat-history">
+                <div className="chat-history" aria-live="polite" aria-label="Histórico da conversa">
                   {activeConv?.messages && activeConv.messages.length > 0 ? (
                     activeConv.messages.map((m) => (
                       <div
                         key={m.id}
                         className={`message ${m.sender_role === 'customer' ? 'mine' : ''}`}
                       >
-                        <div>{m.body}</div>
-                        <small style={{ fontSize: 9, opacity: 0.75, display: 'block', marginTop: 4 }}>
-                          {m.sender_name} · {new Date(m.created_at).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}
-                        </small>
+                        <div style={{ whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>{m.body}</div>
+                        <div className="message-meta">
+                          <span>{m.sender_name}</span>
+                          <span>{new Date(m.created_at).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })}</span>
+                        </div>
                       </div>
                     ))
                   ) : (
@@ -283,6 +313,7 @@ export const AccountPage: React.FC = () => {
                       Olá! 👋 Envie sua mensagem abaixo para falar diretamente com a equipe da Cardare TCG Shop.
                     </div>
                   )}
+                  <div ref={chatEndRef} />
                 </div>
 
                 <form className="chat-compose" onSubmit={handleSendChat}>

@@ -1,5 +1,6 @@
 from datetime import datetime
 from typing import List, Optional, Literal
+import re
 from pydantic import BaseModel, Field, field_validator
 
 
@@ -18,6 +19,18 @@ class RegisterRequest(BaseModel):
             raise ValueError("E-mail inválido.")
         return v
 
+    @field_validator("phone")
+    @classmethod
+    def validate_phone(cls, v: str) -> str:
+        digits = re.sub(r"\D", "", v or "")
+        if (len(digits) in (12, 13)) and digits.startswith("55"):
+            digits = digits[2:]
+        if not digits:
+            return ""
+        if len(digits) not in (10, 11):
+            raise ValueError("Telefone inválido. Informe DDD + número com 10 ou 11 dígitos.")
+        return digits
+
 
 class LoginRequest(BaseModel):
     email: str = Field(..., min_length=5, max_length=180)
@@ -27,6 +40,18 @@ class LoginRequest(BaseModel):
 class ProfileUpdateRequest(BaseModel):
     name: str = Field(..., min_length=2, max_length=120)
     phone: str = Field(default="", max_length=40)
+
+    @field_validator("phone")
+    @classmethod
+    def validate_phone(cls, v: str) -> str:
+        digits = re.sub(r"\D", "", v or "")
+        if (len(digits) in (12, 13)) and digits.startswith("55"):
+            digits = digits[2:]
+        if not digits:
+            return ""
+        if len(digits) not in (10, 11):
+            raise ValueError("Telefone inválido. Informe DDD + número com 10 ou 11 dígitos.")
+        return digits
 
 
 class AdminAccountUpdate(BaseModel):

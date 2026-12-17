@@ -124,8 +124,16 @@ export async function demoRequest<T>(path: string, options: RequestInit = {}): P
   } else if (pathname === '/api/auth/logout') {
     localStorage.removeItem(TOKEN_KEY); localStorage.removeItem(SESSION_KEY); result = { message: 'Sessão encerrada.' };
   } else if (pathname === '/api/auth/register' && method === 'POST') {
-    const user: User = { id: Math.max(1, ...db.customers.map((customer) => Number(customer.id) || 1)) + 1, name: body.name || 'Cliente Demo', email: body.email || 'cliente@cardare.demo', phone: body.phone || '', role: 'customer', created_at: new Date().toISOString() };
-    if (!db.customers.some((customer) => String(customer.email).toLowerCase() === user.email.toLowerCase())) db.customers.push({ ...user, orders_count: 0, total_spent_cents: 0 });
+    const email = String(body.email || '').trim().toLowerCase();
+    let phoneDigits = String(body.phone || '').replace(/\D/g, '');
+    if ((phoneDigits.length === 12 || phoneDigits.length === 13) && phoneDigits.startsWith('55')) phoneDigits = phoneDigits.slice(2);
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw new Error('Informe um e-mail válido.');
+    if (String(body.name || '').trim().length < 2) throw new Error('Informe seu nome completo.');
+    if (String(body.password || '').length < 6) throw new Error('A senha precisa ter pelo menos 6 caracteres.');
+    if (phoneDigits && phoneDigits.length !== 10 && phoneDigits.length !== 11) throw new Error('Telefone inválido. Informe DDD + número com 10 ou 11 dígitos.');
+    if (db.customers.some((customer) => String(customer.email).toLowerCase() === email) || email === db.adminEmail.toLowerCase()) throw new Error('Este e-mail já está cadastrado.');
+    const user: User = { id: Math.max(1, ...db.customers.map((customer) => Number(customer.id) || 1)) + 1, name: String(body.name).trim(), email, phone: phoneDigits, role: 'customer', created_at: new Date().toISOString() };
+    db.customers.push({ ...user, orders_count: 0, total_spent_cents: 0 });
     writeDb(db);
     localStorage.setItem(TOKEN_KEY, `cardare-demo:customer:${Date.now()}`);
     localStorage.setItem(SESSION_KEY, JSON.stringify(user));
@@ -157,7 +165,7 @@ export async function demoRequest<T>(path: string, options: RequestInit = {}): P
     if (!result) throw new Error('Produto não encontrado.');
   } else if (pathname === '/api/admin/overview') {
     const active = db.products.filter(p => p.status !== 'archived');
-    const paid = db.orders.filter(o => o.payment_status === 'approved'); result = { paid_revenue_cents: paid.reduce((sum, o) => sum + Number(o.total_cents || 0), 0), total_orders: db.orders.length, pending_orders: db.orders.filter(o => !['completed','cancelled'].includes(o.order_status)).length, active_products: active.length, low_stock_count: active.filter(p => p.stock_qty <= 3).length, low_stock_products: active.filter(p => p.stock_qty <= 3), customers_count: db.customers.filter(c => c.role !== 'admin').length, unread_messages: 0, open_interest_requests: db.interests.filter(i => i.status === 'open').length };
+    const paid = db.orders.filter(o => o.payment_status === 'approved'); result = { paid_revenue_cents: paid.reduce((sum, o) => sum + Number(o.total_cents || 0), 0), total_orders: db.orders.length, pending_orders: db.orders.filter(o => !['completed','cancelled'].includes(o.order_status)).length, active_products: active.length, low_stock_count: active.filter(p => p.stock_qty <= 3).length, low_stock_products: active.filter(p => p.stock_qty <= 3), customers_count: db.customers.filter(c => c.role !== 'admin').length, unread_messages: db.messages.reduce((sum: number, conversation: any) => sum + Number(conversation.unread_by_admin || 0), 0), open_interest_requests: db.interests.filter(i => i.status === 'open').length };
   } else if (pathname === '/api/admin/products' && method === 'GET') {
     result = [...db.products].sort((a, b) => b.id - a.id);
   } else if (pathname === '/api/admin/products' && method === 'POST') {
@@ -200,7 +208,43 @@ export async function demoRequest<T>(path: string, options: RequestInit = {}): P
     if (!order) throw new Error('Pedido não encontrado na demonstração.'); Object.assign(order, body); writeDb(db); result = order;
   } else if (pathname === '/api/admin/customers') {
     result = db.customers;
+  } else if (pathname === '/api/chat/start' && method === 'POST') {
+    const user = currentUser(db);
+    if (!user || user.role !== 'customer') throw new Error('Entre em uma conta de cliente para iniciar uma conversa.');
+    const text = String(body.message || '').trim();
+    if (!text) throw new Error('Digite uma mensagem antes de enviar.');
+    const subject = String(body.subject || 'Atendimento Cardare').trim().slice(0, 160);
+    const productId = body.product_id ? Number(body.product_id) : null;
+    const orderId = body.order_id ? Number(body.order_id) : null;
+    let conversation = db.messages.find((entry: any) => entry.customer_id === user.id && entry.product_id === productId && entry.order_id === orderId);
+    const now = new Date().toISOString();
+    if (!conversation) {
+      conversation = {
+        id: Math.max(0, ...db.messages.map((entry: any) => Number(entry.id) || 0)) + 1,
+        customer_id: user.id,
+        customer_name: user.name,
+        customer_email: user.email,
+        order_id: orderId,
+        order_code: orderId ? db.orders.find((order) => order.id === orderId)?.order_code || null : null,
+        product_id: productId,
+        product_name: productId ? db.products.find((product) => product.id === productId)?.name || null : null,
+        subject,
+        unread_by_admin: 0,
+        unread_by_customer: 0,
+        last_message: '',
+        updated_at: now,
+        messages: [],
+      };
+      db.messages.push(conversation);
+    }
+    conversation.messages.push({ id: Date.now(), sender_id: user.id, sender_role: 'customer', sender_name: user.name, body: text.slice(0, 1500), created_at: now });
+    conversation.last_message = text.slice(0, 1500);
+    conversation.updated_at = now;
+    conversation.unread_by_admin = Number(conversation.unread_by_admin || 0) + 1;
+    conversation.unread_by_customer = 0;
+    writeDb(db); result = conversation;
   } else if (pathname === '/api/chat/admin/inbox') {
+    if (currentUser(db)?.role !== 'admin') throw new Error('Apenas o administrador pode abrir a caixa de entrada.');
     result = db.messages;
   } else if (pathname === '/api/admin/interest-requests' && method === 'GET') {
     result = db.interests;
@@ -255,6 +299,8 @@ export async function demoRequest<T>(path: string, options: RequestInit = {}): P
     order.payments.push(payment); writeDb(db); result = { payment, message: 'Link salvo no protótipo local.' };
   } else if (pathname === '/api/admin/store-settings' && method === 'PATCH') {
     db.store = { ...db.store, ...body }; writeDb(db); result = { message: 'Dados da loja salvos neste navegador.' };
+  } else if (pathname === '/api/admin/sealed-products/search') {
+    throw new Error('A busca de produtos lacrados precisa do backend conectado e da chave POKEMON_TCG_API_KEY configurada. O modo demonstração continua funcionando para cadastro manual e TCG Finder.');
   } else if (pathname === '/api/admin/account' && method === 'POST') {
     const admin = currentUser(db);
     if (!admin) throw new Error('Apenas o administrador pode alterar as credenciais.');
@@ -288,8 +334,38 @@ export async function demoRequest<T>(path: string, options: RequestInit = {}): P
     const code = decodeURIComponent(pathname.split('/').pop() || '');
     result = db.orders.find(o => o.order_code === code);
     if (!result) throw new Error('Pedido não encontrado neste navegador.');
-  } else if (pathname.startsWith('/api/chat/my')) {
-    result = [];
+  } else if (pathname === '/api/chat/my') {
+    const user = currentUser(db);
+    result = user?.role === 'customer' ? db.messages.filter((conversation: any) => conversation.customer_id === user.id) : [];
+    if (user?.role === 'customer') {
+      result.forEach((conversation: any) => { conversation.unread_by_customer = 0; });
+      writeDb(db);
+    }
+  } else if (/^\/api\/chat\/\d+\/messages$/.test(pathname) && method === 'POST') {
+    const user = currentUser(db);
+    const id = Number(pathname.split('/')[3]);
+    const conversation = db.messages.find((entry: any) => entry.id === id);
+    if (!user || !conversation) throw new Error('Conversa não encontrada.');
+    if (user.role !== 'admin' && conversation.customer_id !== user.id) throw new Error('Você não tem acesso a esta conversa.');
+    const text = String(body.body || '').trim();
+    if (!text) throw new Error('Digite uma mensagem antes de enviar.');
+    const now = new Date().toISOString();
+    const isAdmin = user.role === 'admin';
+    conversation.messages.push({ id: Date.now(), sender_id: user.id, sender_role: isAdmin ? 'admin' : 'customer', sender_name: isAdmin ? 'Equipe Cardare' : user.name, body: text.slice(0, 1500), created_at: now });
+    conversation.last_message = text.slice(0, 1500);
+    conversation.updated_at = now;
+    if (isAdmin) { conversation.unread_by_customer = Number(conversation.unread_by_customer || 0) + 1; conversation.unread_by_admin = 0; }
+    else { conversation.unread_by_admin = Number(conversation.unread_by_admin || 0) + 1; conversation.unread_by_customer = 0; }
+    writeDb(db); result = conversation;
+  } else if (/^\/api\/chat\/\d+$/.test(pathname) && method === 'GET') {
+    const user = currentUser(db);
+    const id = Number(pathname.split('/').pop());
+    const conversation = db.messages.find((entry: any) => entry.id === id);
+    if (!user || !conversation) throw new Error('Conversa não encontrada.');
+    if (user.role !== 'admin' && conversation.customer_id !== user.id) throw new Error('Você não tem acesso a esta conversa.');
+    if (user.role === 'admin') conversation.unread_by_admin = 0;
+    else conversation.unread_by_customer = 0;
+    writeDb(db); result = conversation;
   } else if (pathname === '/api/auth/forgot-password') {
     result = { message: 'Recuperação de senha não é enviada no modo demonstração.' };
   } else if (pathname === '/api/auth/reset-password') {

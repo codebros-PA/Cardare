@@ -1,4 +1,4 @@
-# Cardare TCG Shop — V4
+# Cardare TCG Shop — V5
 
 Loja de Pokémon TCG mobile-first, com frontend em React + TypeScript e backend FastAPI. O catálogo não traz produtos fictícios: começa vazio para você cadastrar as cartas reais da Cardare.
 
@@ -31,6 +31,22 @@ No modo local, login, catálogo, cadastro, dados institucionais, pedidos e fluxo
 - Pix com instruções cadastradas pelo administrador, prazo visual de 30 minutos e renovação de instrução após vencer.
 - Envio de comprovante por imagem ou PDF (até 2 MB) e conferência manual pela loja.
 - Opção de cartão na maquininha no momento da entrega ou retirada, sem coletar dados de cartão no site.
+
+## Atualizações V5
+
+- Identidade visual oficial da Cardare aplicada a partir dos dois arquivos de imagem fornecidos: logo circular no cabeçalho/login/painel e mascote na página inicial.
+- Cadastro verifica formato de e-mail, duplicidade, nome, senha e telefone brasileiro (DDD + 10 ou 11 dígitos), tanto no frontend quanto na API.
+- Chat com atualização automática enquanto a conversa estiver aberta, pesquisa por cliente/assunto, indicador de mensagens novas, data/hora e rolagem automática para a última mensagem.
+- Edição de produto com agrupamento dos campos, validação de preço/custo/promoção/estoque e opção para remover ou substituir a imagem.
+- Busca opcional de produtos lacrados (Elite Trainer Box, Starter Deck, Booster Box, tins e coleções) por catálogo externo. A fonte não é uma API oficial da The Pokémon Company; serve como catálogo auxiliar para preencher nome, edição, imagem e metadados. O preço e o estoque da Cardare continuam definidos manualmente.
+
+### Habilitar a busca de produtos lacrados
+
+1. Crie uma chave gratuita/trial na [documentação do catálogo Pokémon TCG](https://pokemontcgapi.com/docs/api/sealed). A documentação informa 800 créditos por 30 dias no trial após confirmação do e-mail, sem cartão; consulte os termos e limites vigentes antes de usar.
+2. No ambiente do backend, configure `POKEMON_TCG_API_KEY` como secret/variável de ambiente. Não coloque a chave em `frontend/.env`, no código TypeScript ou no GitHub.
+3. Reinicie o backend. No cadastro de produtos, abra **Produtos lacrados** e pesquise `Elite Trainer Box`, `Starter Deck`, `Booster Box`, ou o nome de uma coleção.
+
+Sem chave configurada, a busca avisa que precisa do backend e a loja continua funcionando com cadastro manual e TCG Finder/TCGdex para cartas avulsas.
 
 ## Supabase (PostgreSQL)
 

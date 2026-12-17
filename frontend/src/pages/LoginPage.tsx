@@ -6,6 +6,16 @@ import { useToast } from '../context/ToastContext';
 import { BrandSymbol } from '../components/MascotSvg';
 import { DEMO_ADMIN_EMAIL, DEMO_ADMIN_PASSWORD } from '../services/demoApi';
 
+function maskBrazilianPhone(value: string): string {
+  let digits = value.replace(/\D/g, '');
+  if ((digits.length === 12 || digits.length === 13) && digits.startsWith('55')) digits = digits.slice(2);
+  digits = digits.slice(0, 11);
+  if (digits.length <= 2) return digits ? `(${digits}` : '';
+  if (digits.length <= 6) return `(${digits.slice(0, 2)}) ${digits.slice(2)}`;
+  if (digits.length <= 10) return `(${digits.slice(0, 2)}) ${digits.slice(2, 6)}-${digits.slice(6)}`;
+  return `(${digits.slice(0, 2)}) ${digits.slice(2, 7)}-${digits.slice(7)}`;
+}
+
 export const LoginPage: React.FC = () => {
   const [mode, setMode] = useState<'login' | 'register' | 'forgot'>('login');
   const [name, setName] = useState('');
@@ -24,6 +34,22 @@ export const LoginPage: React.FC = () => {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (mode === 'register') {
+      let phoneDigits = phone.replace(/\D/g, '');
+      if ((phoneDigits.length === 12 || phoneDigits.length === 13) && phoneDigits.startsWith('55')) phoneDigits = phoneDigits.slice(2);
+      if (phoneDigits && phoneDigits.length !== 10 && phoneDigits.length !== 11) {
+        showToast('Confira o telefone: informe DDD + número com 10 ou 11 dígitos.');
+        return;
+      }
+      if (name.trim().length < 2) {
+        showToast('Informe seu nome completo.');
+        return;
+      }
+      if (password.length < 6) {
+        showToast('A senha deve ter pelo menos 6 caracteres.');
+        return;
+      }
+    }
     setLoading(true);
     try {
       if (mode === 'login') {
@@ -125,10 +151,14 @@ export const LoginPage: React.FC = () => {
                 <input
                   type="tel"
                   value={phone}
-                  onChange={(e) => setPhone(e.target.value)}
+                  onChange={(e) => setPhone(maskBrazilianPhone(e.target.value))}
                   placeholder="(61) 99999-9999"
                   autoComplete="tel"
+                  inputMode="numeric"
+                  maxLength={15}
+                  aria-describedby="register-phone-help"
                 />
+                <small id="register-phone-help" className="field-hint">Digite o DDD e o telefone. Ex.: (61) 99999-9999. O número será conferido antes do cadastro.</small>
               </label>
             </>
           )}

@@ -16,3 +16,5 @@ services:
         sync: false
       - key: INITIAL_ADMIN_NAME
         value: Administrador Cardare
+      - key: POKEMON_TCG_API_KEY
+        sync: false

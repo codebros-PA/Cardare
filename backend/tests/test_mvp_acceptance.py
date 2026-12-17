@@ -273,3 +273,31 @@ def test_admin_delete_requires_client_confirmation_and_removes_catalog_record(cl
     deleted = client.delete(f"/api/admin/products/{product['id']}", headers=_auth_header(admin_token))
     assert deleted.status_code == 200
     assert client.get(f"/api/catalog/products/{product['id']}").status_code == 404
+
+
+def test_register_rejects_invalid_brazilian_phone_and_normalizes_valid_phone(client):
+    invalid = client.post("/api/auth/register", json={
+        "name": "Jogador Teste", "email": "telefone-ruim@teste.com",
+        "password": "Senha123", "phone": "99999-123",
+    })
+    assert invalid.status_code == 422
+
+    valid = client.post("/api/auth/register", json={
+        "name": "Jogador Teste", "email": "telefone-ok@teste.com",
+        "password": "Senha123", "phone": "(61) 99999-1234",
+    })
+    assert valid.status_code == 201
+    assert valid.json()["user"]["phone"] == "61999991234"
+
+
+def test_sealed_catalog_lookup_requires_private_backend_api_key(client, monkeypatch):
+    monkeypatch.setattr(settings, "POKEMON_TCG_API_KEY", "")
+    admin_token = client.post("/api/auth/login", json={
+        "email": settings.INITIAL_ADMIN_EMAIL, "password": settings.INITIAL_ADMIN_PASSWORD,
+    }).json()["access_token"]
+    response = client.get(
+        "/api/admin/sealed-products/search?q=Elite%20Trainer%20Box",
+        headers=_auth_header(admin_token),
+    )
+    assert response.status_code == 503
+    assert "POKEMON_TCG_API_KEY" in response.json()["detail"]

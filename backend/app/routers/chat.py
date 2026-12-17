@@ -51,6 +51,13 @@ def list_customer_conversations(
         .order_by(Conversation.updated_at.desc(), Conversation.id.desc())
         .all()
     )
+    changed = False
+    for conv in convs:
+        if conv.unread_by_customer > 0:
+            conv.unread_by_customer = 0
+            changed = True
+    if changed:
+        db.commit()
     return [serialize_conversation(c, include_messages=True) for c in convs]
 
 

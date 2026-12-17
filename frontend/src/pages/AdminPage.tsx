@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
   LayoutDashboard,
@@ -27,7 +27,7 @@ import { BrandSymbol } from '../components/MascotSvg';
 import { imageFileToDataUrl } from '../utils/image';
 
 type AdminTab = 'overview' | 'products' | 'orders' | 'payments' | 'customers' | 'messages' | 'interests' | 'settings';
-type ProductModalSection = 'finder' | 'details';
+type ProductModalSection = 'finder' | 'sealed' | 'details';
 
 export const AdminPage: React.FC = () => {
   const { user, loading: authLoading, refreshUser, logout } = useAuth();
@@ -56,6 +56,9 @@ export const AdminPage: React.FC = () => {
   const [tcgdexQuery, setTcgdexQuery] = useState('');
   const [tcgdexResults, setTcgdexResults] = useState<any[]>([]);
   const [tcgdexSearching, setTcgdexSearching] = useState(false);
+  const [sealedQuery, setSealedQuery] = useState('');
+  const [sealedResults, setSealedResults] = useState<any[]>([]);
+  const [sealedSearching, setSealedSearching] = useState(false);
   const [productModalSection, setProductModalSection] = useState<ProductModalSection>('finder');
   const [adminEmailInput, setAdminEmailInput] = useState('');
   const [currentAdminPassword, setCurrentAdminPassword] = useState('');
@@ -89,6 +92,8 @@ export const AdminPage: React.FC = () => {
   // Chat admin
   const [activeConvId, setActiveConvId] = useState<number | null>(null);
   const [replyText, setReplyText] = useState('');
+  const [inboxSearch, setInboxSearch] = useState('');
+  const adminChatEndRef = useRef<HTMLDivElement | null>(null);
 
   // Gestão de pedido
   const [selectedOrder, setSelectedOrder] = useState<Order | null>(null);
@@ -140,6 +145,37 @@ export const AdminPage: React.FC = () => {
     }
   }, [user]);
 
+  // Atualiza a caixa de entrada periodicamente enquanto o administrador acompanha o chat.
+  useEffect(() => {
+    if (user?.role !== 'admin' || tab !== 'messages') return;
+    let active = true;
+    const refreshInbox = async () => {
+      try {
+        const latest = await api.adminInbox();
+        if (active) setInbox(latest);
+      } catch { /* a interface mantém a última lista disponível */ }
+    };
+    refreshInbox();
+    const interval = window.setInterval(refreshInbox, 7000);
+    return () => { active = false; window.clearInterval(interval); };
+  }, [user?.id, user?.role, tab]);
+
+  useEffect(() => {
+    const selected = inbox.find((conversation) => conversation.id === activeConvId);
+    if (tab === 'messages' && selected) {
+      adminChatEndRef.current?.scrollIntoView({ behavior: 'smooth', block: 'end' });
+    }
+  }, [activeConvId, inbox, tab]);
+
+  useEffect(() => {
+    if (tab !== 'messages' || !activeConvId) return;
+    let active = true;
+    api.getConversation(activeConvId).then((detail) => {
+      if (active) setInbox((prev) => prev.map((conv) => conv.id === activeConvId ? detail : conv));
+    }).catch(() => {});
+    return () => { active = false; };
+  }, [activeConvId, tab]);
+
   useEffect(() => { if (user?.email) setAdminEmailInput(user.email); }, [user?.email]);
 
   if (authLoading || !user || user.role !== 'admin') {
@@ -151,6 +187,8 @@ export const AdminPage: React.FC = () => {
     setProductModalSection('finder');
     setTcgdexResults([]);
     setTcgdexQuery('');
+    setSealedQuery('');
+    setSealedResults([]);
     setFormState({
       sku: `PKM-${Date.now().toString().slice(-6)}`,
       name: '',
@@ -223,12 +261,81 @@ export const AdminPage: React.FC = () => {
     }
   };
 
+  const handleSealedLookup = async () => {
+    if (sealedQuery.trim().length < 2) return;
+    setSealedSearching(true);
+    try {
+      const response = await api.adminSearchSealedProducts(sealedQuery);
+      setSealedResults(response.results || []);
+      if (!response.results?.length) showToast('Nenhum produto lacrado encontrado para esse termo.');
+    } catch (err: any) {
+      showToast(err.message || 'Não foi possível consultar o catálogo de produtos lacrados.');
+    } finally {
+      setSealedSearching(false);
+    }
+  };
+
+  const selectSealedProduct = (item: any) => {
+    const kind = String(item.kind || '').toUpperCase();
+    const category = categories.find((entry) =>
+      kind.includes('DECK') ? entry.name.toLowerCase().includes('deck') :
+      kind.includes('BOOSTER') ? entry.name.toLowerCase().includes('booster') :
+      entry.name.toLowerCase().includes('lacrado')
+    ) || categories[0];
+    const safeSku = `SEALED-${String(item.sku || item.product_id).toUpperCase().replace(/[^A-Z0-9-]/g, '-').slice(0, 48)}`;
+    setFormState((prev) => ({
+      ...prev,
+      sku: safeSku,
+      name: item.name || prev.name,
+      description: [
+        'Produto Pokémon TCG lacrado conforme registro do catálogo externo.',
+        item.set_name ? `Coleção: ${item.set_name}.` : '',
+        item.release_date ? `Lançamento: ${item.release_date}.` : '',
+        item.pack_count ? `Quantidade de boosters indicada na ficha: ${item.pack_count}.` : '',
+        'Confirme idioma, conteúdo da caixa e integridade do lacre antes de publicar o anúncio.',
+      ].filter(Boolean).join('\n'),
+      category_id: category?.id || prev.category_id,
+      set_name: item.set_name || prev.set_name,
+      card_number: item.sku || item.product_id || '',
+      condition: 'Lacrado',
+      language: Array.isArray(item.languages) && item.languages.length ? item.languages.join(', ') : 'A confirmar',
+      finish: 'Lacrado',
+      tag: kind || 'PRODUTO LACRADO',
+      external_tcgdex_id: `sealed:${item.product_id || item.sku}`,
+      image_url: item.image_url || prev.image_url,
+    }));
+    setProductModalSection('details');
+    showToast('Produto selecionado. Confira a descrição e defina preço, custo, estoque e idioma real antes de salvar.');
+  };
+
   const handleSaveProduct = async (e: React.FormEvent) => {
     e.preventDefault();
-    const price_cents = Math.round(parseFloat(formState.price_reais.replace(',', '.')) * 100);
-    const promo_price_cents = formState.promo_reais
-      ? Math.round(parseFloat(formState.promo_reais.replace(',', '.')) * 100)
-      : null;
+    const parseMoney = (value: string) => Number(value.replace(',', '.'));
+    const priceValue = parseMoney(formState.price_reais);
+    const costValue = parseMoney(formState.cost_reais || '0');
+    const promoValue = formState.promo_reais ? parseMoney(formState.promo_reais) : null;
+    if (!formState.name.trim() || !formState.sku.trim()) {
+      showToast('Preencha o nome e o SKU do produto.');
+      return;
+    }
+    if (!Number.isFinite(priceValue) || priceValue <= 0) {
+      showToast('Informe um preço de venda válido e maior que zero.');
+      return;
+    }
+    if (!Number.isFinite(costValue) || costValue < 0) {
+      showToast('Confira o custo de aquisição. Use zero quando ainda não souber o custo.');
+      return;
+    }
+    if (promoValue !== null && (!Number.isFinite(promoValue) || promoValue < 0 || promoValue > priceValue)) {
+      showToast('O preço promocional precisa ser válido e não pode superar o preço normal.');
+      return;
+    }
+    if (!Number.isInteger(Number(formState.stock_qty)) || Number(formState.stock_qty) < 0) {
+      showToast('O estoque deve ser um número inteiro igual ou maior que zero.');
+      return;
+    }
+    const price_cents = Math.round(priceValue * 100);
+    const promo_price_cents = promoValue === null ? null : Math.round(promoValue * 100);
 
     const payload = {
       sku: formState.sku,
@@ -237,7 +344,7 @@ export const AdminPage: React.FC = () => {
       category_id: Number(formState.category_id),
       game_id: 1,
       price_cents,
-      cost_cents: Math.max(0, Math.round(parseFloat(formState.cost_reais.replace(',', '.')) * 100) || 0),
+      cost_cents: Math.round(costValue * 100),
       promo_price_cents,
       stock_qty: Number(formState.stock_qty),
       status: formState.status,
@@ -310,6 +417,11 @@ Essa ação remove o produto, fotos e histórico de estoque. Pedidos antigos man
   };
 
   const activeConv = inbox.find((c) => c.id === activeConvId) || null;
+  const filteredInbox = inbox.filter((c) => `${c.customer_name} ${c.customer_email} ${c.subject} ${c.last_message}`.toLowerCase().includes(inboxSearch.toLowerCase()));
+
+  const handleSelectConversation = async (id: number) => {
+    setActiveConvId(id);
+  };
   const paidOrders = orders.filter((order) => order.payment_status === 'approved');
   const calculatedRevenue = paidOrders.reduce((sum, order) => sum + Number(order.total_cents || 0), 0);
   const productById = new Map(products.map((product) => [product.id, product]));
@@ -499,30 +611,38 @@ Essa ação remove o produto, fotos e histórico de estoque. Pedidos antigos man
           {tab === 'messages' && (
             <div className="inbox-layout">
               <aside className="inbox-list">
-                <h3>Conversas ({inbox.length})</h3>
-                {inbox.map((c) => (
-                  <div
+                <h3>Atendimento ({inbox.length})</h3>
+                <input className="inbox-search" aria-label="Buscar conversa" placeholder="Buscar cliente ou assunto..." value={inboxSearch} onChange={(e) => setInboxSearch(e.target.value)} />
+                {filteredInbox.length === 0 && <div className="empty-state">Nenhuma conversa encontrada.</div>}
+                {filteredInbox.map((c) => (
+                  <button
+                    type="button"
                     key={c.id}
                     className={`inbox-item ${c.id === activeConvId ? 'active' : ''}`}
-                    onClick={() => setActiveConvId(c.id)}
+                    onClick={() => handleSelectConversation(c.id)}
                   >
                     <strong>
-                      {c.customer_name} {c.unread_by_admin > 0 ? `(${c.unread_by_admin})` : ''}
+                      {c.customer_name} {c.unread_by_admin > 0 ? `· ${c.unread_by_admin} nova(s)` : ''}
                     </strong>
                     <small>{c.subject}</small>
-                  </div>
+                    <small>{c.last_message || c.customer_email}</small>
+                    <small>{new Date(c.updated_at).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })}</small>
+                  </button>
                 ))}
               </aside>
               <div className="inbox-detail">
                 <div className="inbox-detail-head">
-                  {activeConv ? `${activeConv.customer_name} · ${activeConv.subject}` : 'Selecione uma conversa'}
+                  {activeConv ? <><strong>{activeConv.customer_name}</strong><small style={{ display: 'block', color: 'var(--muted)', fontWeight: 500, marginTop: 3 }}>{activeConv.customer_email} · {activeConv.subject}{activeConv.order_code ? ` · Pedido ${activeConv.order_code}` : ''}</small></> : 'Selecione uma conversa para iniciar o atendimento'}
                 </div>
                 <div className="inbox-messages">
                   {activeConv?.messages?.map((m) => (
                     <div key={m.id} className={`message ${m.sender_role === 'admin' ? 'mine' : ''}`}>
-                      {m.body}
+                      <div style={{ whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>{m.body}</div>
+                      <div className="message-meta"><span>{m.sender_name}</span><span>{new Date(m.created_at).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })}</span></div>
                     </div>
                   ))}
+                  {activeConv && (!activeConv.messages || activeConv.messages.length === 0) && <div className="empty-state">Essa conversa ainda não tem mensagens.</div>}
+                  <div ref={adminChatEndRef} />
                 </div>
                 {activeConv && (
                   <form className="inbox-compose" onSubmit={handleAdminReply}>
@@ -530,8 +650,10 @@ Essa ação remove o produto, fotos e histórico de estoque. Pedidos antigos man
                       placeholder="Responder ao cliente..."
                       value={replyText}
                       onChange={(e) => setReplyText(e.target.value)}
+                      maxLength={1500}
+                      required
                     />
-                    <button type="submit" className="primary small-btn">
+                    <button type="submit" className="primary small-btn" disabled={!replyText.trim()}>
                       <Send size={14} /> Enviar
                     </button>
                   </form>
@@ -809,7 +931,10 @@ Essa ação remove o produto, fotos e histórico de estoque. Pedidos antigos man
 
             <div className="admin-product-tabs">
               <button type="button" className={productModalSection === 'finder' ? 'active' : ''} onClick={() => setProductModalSection('finder')}>
-                <Sparkles size={15} /> TCG Finder
+                <Sparkles size={15} /> Cartas
+              </button>
+              <button type="button" className={productModalSection === 'sealed' ? 'active' : ''} onClick={() => setProductModalSection('sealed')}>
+                <Package size={15} /> Produtos lacrados
               </button>
               <button type="button" className={productModalSection === 'details' ? 'active' : ''} onClick={() => setProductModalSection('details')}>
                 <Package size={15} /> Dados do produto
@@ -876,15 +1001,62 @@ Essa ação remove o produto, fotos e histórico de estoque. Pedidos antigos man
               </section>
             )}
 
+            {productModalSection === 'sealed' && (
+              <section className="tcg-finder-panel">
+                <div>
+                  <strong>Buscar ETBs, Starter Decks, boosters e coleções</strong>
+                  <p>Consulte o catálogo externo de produtos lacrados. A fonte é independente e não é uma API oficial da The Pokémon Company; use os dados como referência e confira a embalagem antes de publicar.</p>
+                </div>
+                <div className="role-note">
+                  <strong>Configuração necessária</strong>
+                  <p style={{ margin: '4px 0 0' }}>O administrador do backend precisa definir <code>POKEMON_TCG_API_KEY</code>. A chave fica protegida no servidor, não no navegador. Sem ela, use o cadastro manual ou a aba Cartas.</p>
+                  <a className="text-link" href="https://pokemontcgapi.com/docs/api/sealed" target="_blank" rel="noreferrer">Ver documentação e obter uma chave</a>
+                </div>
+                <div className="tcg-finder-search">
+                  <input
+                    aria-label="Buscar produto lacrado"
+                    placeholder="Ex.: Elite Trainer Box, Starter Deck, 151..."
+                    value={sealedQuery}
+                    onChange={(e) => setSealedQuery(e.target.value)}
+                    onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); handleSealedLookup(); } }}
+                  />
+                  <button type="button" className="primary small-btn" onClick={handleSealedLookup} disabled={sealedSearching || sealedQuery.trim().length < 2}>
+                    <Search size={14} /> {sealedSearching ? 'Pesquisando...' : 'Pesquisar produtos'}
+                  </button>
+                </div>
+                {sealedResults.length > 0 ? (
+                  <div className="tcg-finder-results sealed-finder-results">
+                    {sealedResults.map((item) => (
+                      <button key={item.product_id} type="button" className="tcg-finder-result" onClick={() => selectSealedProduct(item)}>
+                        <span className="tcg-finder-image">
+                          {item.image_url ? <img src={item.image_url} alt={`Produto ${item.name}`} loading="lazy" /> : <span>📦</span>}
+                        </span>
+                        <span className="tcg-finder-meta">
+                          <strong>{item.name}</strong>
+                          <small>{item.kind || 'Produto lacrado'}{item.set_name ? ` · ${item.set_name}` : ''}</small>
+                          <small>{item.sku}{item.pack_count ? ` · ${item.pack_count} boosters` : ''}</small>
+                          <em>Usar esta ficha →</em>
+                        </span>
+                      </button>
+                    ))}
+                  </div>
+                ) : (
+                  <div className="tcg-finder-empty">{sealedSearching ? 'Consultando produtos lacrados...' : 'Pesquise pelo nome do produto. A busca só fica ativa depois de configurar a chave do catálogo no backend.'}</div>
+                )}
+                <button type="button" className="ghost small-btn" onClick={() => setProductModalSection('details')}>Cadastrar produto manualmente</button>
+              </section>
+            )}
+
             {productModalSection === 'details' && (
               <div className="role-note">
-                <strong><Sparkles size={14} style={{ verticalAlign: 'middle' }} /> Dados preenchidos pela TCGdex</strong>
-                <p style={{ margin: '4px 0 0' }}>Revise nome, coleção, raridade, descrição e imagem. Preço, estoque, idioma real e condição da sua cópia são definidos por você.</p>
+                <strong><Sparkles size={14} style={{ verticalAlign: 'middle' }} /> Dados de identificação do produto</strong>
+                <p style={{ margin: '4px 0 0' }}>Confira nome, coleção, descrição e imagem. O preço de venda, custo, estoque, idioma e condição do item real são sempre definidos por você.</p>
               </div>
             )}
 
             {productModalSection === 'details' && <form onSubmit={handleSaveProduct}>
               <div className="admin-form-grid">
+                <div className="field full form-section-label"><strong>Identificação</strong><small>Nome, referência, categoria e detalhes do item.</small></div>
                 <label className="field full">
                   <span>Nome do produto *</span>
                   <input
@@ -998,7 +1170,7 @@ Essa ação remove o produto, fotos e histórico de estoque. Pedidos antigos man
                     value={formState.image_url}
                     onChange={(e) => setFormState({ ...formState, image_url: e.target.value })}
                   />
-                  {formState.image_url && <img className="admin-image-preview" src={formState.image_url} alt="Prévia da carta" onError={(e) => { e.currentTarget.style.display = 'none'; }} />}
+                  {formState.image_url && <><img className="admin-image-preview" src={formState.image_url} alt="Prévia do produto" onError={(e) => { e.currentTarget.style.display = 'none'; }} /><button type="button" className="ghost small-btn image-clear-btn" onClick={() => setFormState((prev) => ({ ...prev, image_url: '' }))}>Remover imagem atual</button></>}
                 </label>
                 <label className="field full"><span>Ou enviar imagem do computador</span><input type="file" accept="image/*" onChange={async (e) => { const file = e.target.files?.[0]; if (!file) return; try { const data = await imageFileToDataUrl(file); setFormState((prev) => ({ ...prev, image_url: data })); showToast('Imagem otimizada e adicionada ao produto.'); } catch (err: any) { showToast(err.message || 'Não foi possível carregar a imagem.'); } e.currentTarget.value = ''; }} /></label>
                 <label className="field full">
@@ -1008,6 +1180,7 @@ Essa ação remove o produto, fotos e histórico de estoque. Pedidos antigos man
                     onChange={(e) => setFormState({ ...formState, description: e.target.value })}
                   />
                 </label>
+                <div className="field full form-section-label"><strong>Preço e estoque</strong><small>Revise valores e disponibilidade antes de publicar.</small></div>
                 <label className="field full">
                   <input
                     type="checkbox"

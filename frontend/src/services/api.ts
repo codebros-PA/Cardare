@@ -256,6 +256,21 @@ export const api = {
       })),
     };
   },
+  adminSearchSealedProducts: (q: string) => request<{
+    results: Array<{
+      product_id: string;
+      sku: string;
+      name: string;
+      kind: string;
+      set_name: string;
+      set_code: string;
+      image_url: string;
+      release_date: string | null;
+      pack_count: number | null;
+      languages: string[];
+    }>;
+    total_count: number;
+  }>(`/api/admin/sealed-products/search?q=${encodeURIComponent(q.trim())}`),
   getTcgdexCardDetail: async (cardId: string, language = 'pt') => {
     const response = await fetch(`https://api.tcgdex.net/v2/${language}/cards/${encodeURIComponent(cardId)}`);
     if (!response.ok) throw new Error('Não foi possível carregar os detalhes desta carta.');
