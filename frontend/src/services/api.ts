@@ -141,6 +141,35 @@ export const api = {
       method: 'POST',
       body: JSON.stringify({ body }),
     }),
+  sendImageMessage: async (id: number, file: File, body = '') => {
+    const token = localStorage.getItem('cardare_token');
+    const formData = new FormData();
+    formData.append('file', file);
+    if (body) formData.append('body', body);
+
+    const headers: Record<string, string> = {};
+    if (token) headers.Authorization = `Bearer ${token}`;
+
+    const response = await fetch(`${API_BASE}/api/chat/${id}/messages/image`, {
+      method: 'POST',
+      headers,
+      body: formData,
+    });
+    if (!response.ok) {
+      const raw = await response.text();
+      let parsed: { detail?: string } | null = null;
+      try { parsed = raw ? JSON.parse(raw) : null; } catch { /* resposta não JSON */ }
+      throw new Error(parsed?.detail || 'Não foi possível enviar a imagem.');
+    }
+    try {
+      return await response.json() as Conversation;
+    } catch (error) {
+      if (error instanceof SyntaxError) {
+        throw new Error('A API retornou uma resposta inválida ao enviar a imagem.');
+      }
+      throw error;
+    }
+  },
 
   // Admin
   adminOverview: () =>

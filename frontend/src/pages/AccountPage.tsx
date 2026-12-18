@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
-import { MessageSquare, Package, User as UserIcon, LogOut, Send } from 'lucide-react';
+import { ImagePlus, MessageSquare, Package, User as UserIcon, LogOut, Send } from 'lucide-react';
 import { api, formatBRL } from '../services/api';
 import { Conversation, Order } from '../types';
 import { useAuth } from '../context/AuthContext';
@@ -41,6 +41,7 @@ export const AccountPage: React.FC = () => {
   const [activeConvId, setActiveConvId] = useState<number | null>(null);
   const [newSubject, setNewSubject] = useState(searchParams.get('subject') || 'Atendimento Cardare');
   const [messageInput, setMessageInput] = useState('');
+  const [uploadingImage, setUploadingImage] = useState(false);
   const [profileName, setProfileName] = useState('');
   const [profilePhone, setProfilePhone] = useState('');
   const chatEndRef = useRef<HTMLDivElement | null>(null);
@@ -115,6 +116,34 @@ export const AccountPage: React.FC = () => {
       setMessageInput('');
     } catch (err: any) {
       showToast(err.message || 'Erro ao enviar mensagem.');
+    }
+  };
+
+  const handleChatImageChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.currentTarget.files?.[0];
+    e.currentTarget.value = '';
+    if (!file) return;
+    if (!activeConv) {
+      showToast('Envie uma mensagem primeiro para iniciar a conversa.');
+      return;
+    }
+    if (!['image/avif', 'image/gif', 'image/jpeg', 'image/png', 'image/webp'].includes(file.type)) {
+      showToast('Formato de imagem não suportado.');
+      return;
+    }
+    if (file.size > 5 * 1024 * 1024) {
+      showToast('A imagem deve ter no máximo 5 MB.');
+      return;
+    }
+
+    setUploadingImage(true);
+    try {
+      const updated = await api.sendImageMessage(activeConv.id, file);
+      setConversations((prev) => prev.map((c) => (c.id === updated.id ? updated : c)));
+    } catch (err: any) {
+      showToast(err.message || 'Erro ao enviar imagem.');
+    } finally {
+      setUploadingImage(false);
     }
   };
 
@@ -302,6 +331,7 @@ export const AccountPage: React.FC = () => {
                         className={`message ${m.sender_role === 'customer' ? 'mine' : ''}`}
                       >
                         <div style={{ whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>{m.body}</div>
+                        {m.image_url && <img src={m.image_url} alt="Imagem enviada na conversa" loading="lazy" style={{ display: 'block', maxWidth: '100%', maxHeight: 280, borderRadius: 8, marginTop: 8 }} />}
                         <div className="message-meta">
                           <span>{m.sender_name}</span>
                           <span>{new Date(m.created_at).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })}</span>
@@ -317,13 +347,24 @@ export const AccountPage: React.FC = () => {
                 </div>
 
                 <form className="chat-compose" onSubmit={handleSendChat}>
+                  <label className="ghost small-btn" title="Enviar imagem">
+                    <ImagePlus size={15} />
+                    <input
+                      type="file"
+                      accept="image/avif,image/gif,image/jpeg,image/png,image/webp"
+                      onChange={handleChatImageChange}
+                      disabled={!activeConv || uploadingImage}
+                      aria-label="Enviar imagem na conversa"
+                      style={{ display: 'none' }}
+                    />
+                  </label>
                   <input
                     placeholder="Escreva sua mensagem..."
                     value={messageInput}
                     onChange={(e) => setMessageInput(e.target.value)}
                     maxLength={1500}
                   />
-                  <button type="submit" className="primary small-btn">
+                  <button type="submit" className="primary small-btn" disabled={uploadingImage}>
                     <Send size={15} /> Enviar
                   </button>
                 </form>

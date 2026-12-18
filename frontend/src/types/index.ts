@@ -125,6 +125,7 @@ export interface ChatMessage {
   sender_role: 'customer' | 'admin';
   sender_name: string;
   body: string;
+  image_url?: string | null;
   created_at: string;
 }
 

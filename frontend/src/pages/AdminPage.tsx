@@ -92,6 +92,7 @@ export const AdminPage: React.FC = () => {
   // Chat admin
   const [activeConvId, setActiveConvId] = useState<number | null>(null);
   const [replyText, setReplyText] = useState('');
+  const [uploadingChatImage, setUploadingChatImage] = useState(false);
   const [inboxSearch, setInboxSearch] = useState('');
   const adminChatEndRef = useRef<HTMLDivElement | null>(null);
 
@@ -416,6 +417,30 @@ Essa ação remove o produto, fotos e histórico de estoque. Pedidos antigos man
     }
   };
 
+  const handleAdminChatImageChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.currentTarget.files?.[0];
+    e.currentTarget.value = '';
+    if (!file || !activeConvId) return;
+    if (!['image/avif', 'image/gif', 'image/jpeg', 'image/png', 'image/webp'].includes(file.type)) {
+      showToast('Formato de imagem não suportado.');
+      return;
+    }
+    if (file.size > 5 * 1024 * 1024) {
+      showToast('A imagem deve ter no máximo 5 MB.');
+      return;
+    }
+
+    setUploadingChatImage(true);
+    try {
+      const updated = await api.sendImageMessage(activeConvId, file);
+      setInbox((prev) => prev.map((c) => (c.id === updated.id ? updated : c)));
+    } catch (err: any) {
+      showToast(err.message || 'Erro ao enviar imagem.');
+    } finally {
+      setUploadingChatImage(false);
+    }
+  };
+
   const activeConv = inbox.find((c) => c.id === activeConvId) || null;
   const filteredInbox = inbox.filter((c) => `${c.customer_name} ${c.customer_email} ${c.subject} ${c.last_message}`.toLowerCase().includes(inboxSearch.toLowerCase()));
 
@@ -638,6 +663,7 @@ Essa ação remove o produto, fotos e histórico de estoque. Pedidos antigos man
                   {activeConv?.messages?.map((m) => (
                     <div key={m.id} className={`message ${m.sender_role === 'admin' ? 'mine' : ''}`}>
                       <div style={{ whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>{m.body}</div>
+                      {m.image_url && <img src={m.image_url} alt="Imagem enviada na conversa" loading="lazy" style={{ display: 'block', maxWidth: '100%', maxHeight: 280, borderRadius: 8, marginTop: 8 }} />}
                       <div className="message-meta"><span>{m.sender_name}</span><span>{new Date(m.created_at).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })}</span></div>
                     </div>
                   ))}
@@ -646,6 +672,17 @@ Essa ação remove o produto, fotos e histórico de estoque. Pedidos antigos man
                 </div>
                 {activeConv && (
                   <form className="inbox-compose" onSubmit={handleAdminReply}>
+                    <label className="ghost small-btn" title="Enviar imagem">
+                      <ImagePlus size={14} />
+                      <input
+                        type="file"
+                        accept="image/avif,image/gif,image/jpeg,image/png,image/webp"
+                        onChange={handleAdminChatImageChange}
+                        disabled={uploadingChatImage}
+                        aria-label="Enviar imagem na conversa"
+                        style={{ display: 'none' }}
+                      />
+                    </label>
                     <input
                       placeholder="Responder ao cliente..."
                       value={replyText}
@@ -653,7 +690,7 @@ Essa ação remove o produto, fotos e histórico de estoque. Pedidos antigos man
                       maxLength={1500}
                       required
                     />
-                    <button type="submit" className="primary small-btn" disabled={!replyText.trim()}>
+                    <button type="submit" className="primary small-btn" disabled={!replyText.trim() || uploadingChatImage}>
                       <Send size={14} /> Enviar
                     </button>
                   </form>
