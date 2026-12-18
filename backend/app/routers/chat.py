@@ -1,4 +1,9 @@
-from fastapi import APIRouter, Depends, HTTPException, status
+import os
+import uuid
+
+from fastapi import APIRouter, Depends, File, Form, HTTPException, UploadFile, status
+from starlette.concurrency import run_in_threadpool
+from supabase import Client, create_client
 from sqlalchemy.orm import Session
 from app.database import get_db
 from app.models import Conversation, Message, Order, Product, User
@@ -6,6 +11,24 @@ from app.schemas import SendMessageRequest, StartConversationRequest
 from app.security import get_current_user, require_admin, sanitize_text
 
 router = APIRouter(prefix="/api/chat", tags=["Chat"])
+
+CHAT_IMAGES_BUCKET = "chat-images"
+MAX_CHAT_IMAGE_SIZE = 5 * 1024 * 1024
+IMAGE_CONTENT_TYPES = {
+    "image/avif": "avif",
+    "image/gif": "gif",
+    "image/jpeg": "jpg",
+    "image/png": "png",
+    "image/webp": "webp",
+}
+
+supabase_url = os.getenv("SUPABASE_URL")
+supabase_key = os.getenv("SUPABASE_KEY")
+supabase: Client | None = (
+    create_client(supabase_url, supabase_key)
+    if supabase_url and supabase_key
+    else None
+)
 
 
 def serialize_conversation(conv: Conversation, include_messages: bool = True) -> dict:
@@ -33,6 +56,7 @@ def serialize_conversation(conv: Conversation, include_messages: bool = True) ->
                 "sender_role": m.sender_role,
                 "sender_name": m.sender.name if m.sender else ("Loja" if m.sender_role == "admin" else "Cliente"),
                 "body": m.body,
+                "image_url": m.image_url,
                 "created_at": m.created_at.isoformat(),
             }
             for m in conv.messages
@@ -168,6 +192,76 @@ def send_message(
             sender_id=current_user.id,
             sender_role=sender_role,
             body=clean_body,
+        )
+    )
+    if is_admin:
+        conv.unread_by_customer += 1
+        conv.unread_by_admin = 0
+    else:
+        conv.unread_by_admin += 1
+        conv.unread_by_customer = 0
+
+    db.commit()
+    db.refresh(conv)
+    return serialize_conversation(conv, include_messages=True)
+
+
+def _upload_chat_image(path: str, image_bytes: bytes, content_type: str) -> str:
+    if supabase is None:
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail="O armazenamento de imagens do chat não está configurado.",
+        )
+
+    storage = supabase.storage.from_(CHAT_IMAGES_BUCKET)
+    storage.upload(
+        path,
+        image_bytes,
+        {"content-type": content_type, "upsert": "false"},
+    )
+    return storage.get_public_url(path)
+
+
+@router.post("/{conversation_id}/messages/image", status_code=status.HTTP_201_CREATED)
+async def send_image_message(
+    conversation_id: int,
+    file: UploadFile = File(...),
+    body: str = Form(default=""),
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    conv = db.query(Conversation).filter(Conversation.id == conversation_id).first()
+    if not conv:
+        raise HTTPException(status_code=404, detail="Conversa não encontrada.")
+
+    is_admin = current_user.role and current_user.role.name == "admin"
+    if not is_admin and conv.customer_id != current_user.id:
+        raise HTTPException(status_code=403, detail="Sem permissão para enviar mensagem nesta conversa.")
+
+    content_type = file.content_type or ""
+    extension = IMAGE_CONTENT_TYPES.get(content_type)
+    if not extension:
+        raise HTTPException(status_code=415, detail="Formato de imagem não suportado.")
+
+    image_bytes = await file.read(MAX_CHAT_IMAGE_SIZE + 1)
+    if not image_bytes:
+        raise HTTPException(status_code=400, detail="O arquivo de imagem está vazio.")
+    if len(image_bytes) > MAX_CHAT_IMAGE_SIZE:
+        raise HTTPException(status_code=413, detail="A imagem deve ter no máximo 5 MB.")
+
+    image_path = f"{uuid.uuid4()}.{extension}"
+    image_url = await run_in_threadpool(
+        _upload_chat_image, image_path, image_bytes, content_type
+    )
+
+    sender_role = "admin" if is_admin else "customer"
+    db.add(
+        Message(
+            conversation_id=conv.id,
+            sender_id=current_user.id,
+            sender_role=sender_role,
+            body=sanitize_text(body, 1500) or "Imagem",
+            image_url=image_url,
         )
     )
     if is_admin:

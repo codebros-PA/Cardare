@@ -50,6 +50,7 @@ async def lifespan(app: FastAPI):
             "products": {"cost_cents": "INTEGER NOT NULL DEFAULT 0"},
             "order_items": {"unit_cost_cents": "INTEGER NOT NULL DEFAULT 0"},
             "manual_payments": {"proof_file_data": "TEXT DEFAULT ''"},
+            "messages": {"image_url": "TEXT"},
         }
         for table_name, columns in migrations.items():
             current = {col["name"] for col in inspect(conn).get_columns(table_name)}

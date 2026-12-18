@@ -319,6 +319,7 @@ class Message(Base):
     sender_id = Column(Integer, ForeignKey("users.id"), nullable=False)
     sender_role = Column(String(24), nullable=False)  # customer | admin
     body = Column(String(2000), nullable=False)
+    image_url = Column(Text, nullable=True)
     created_at = Column(DateTime(timezone=True), default=utcnow, nullable=False)
 
     conversation = relationship("Conversation", back_populates="messages")

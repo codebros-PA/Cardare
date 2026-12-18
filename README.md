@@ -69,9 +69,11 @@ No modo local, login, catálogo, cadastro, dados institucionais, pedidos e fluxo
 
 O backend usa SQLAlchemy via `DATABASE_URL`; não usa login Supabase Auth nem consulta o banco diretamente pelo navegador. As tabelas têm RLS ativado sem políticas públicas. As operações são intermediadas pelo backend.
 
+Para o chat com imagens, configure também `SUPABASE_URL` e `SUPABASE_KEY` como secrets somente no backend e crie um bucket público chamado `chat-images` no Supabase Storage. O endpoint autenticado valida o tipo e o limite de 5 MB, grava a mensagem no banco e devolve a URL da imagem. Use `.env.example` como referência; nunca exponha `SUPABASE_KEY` ou `DATABASE_URL` no frontend.
+
 ## Rodar backend conectado ao banco
 
-Em um segundo terminal, configure `backend/.env` com os valores necessários (use `.env.example` como referência) e rode:
+Em um segundo terminal, configure `backend/.env` com os valores necessários (use o arquivo `.env.example` na raiz como referência) e rode:
 
 ```bash
 cd backend

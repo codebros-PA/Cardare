@@ -10,6 +10,7 @@ Suíte automatizada cobrindo todos os Critérios de Aceite da Seção 15 do Esco
 """
 
 from app.config import settings
+from app.routers import chat as chat_router
 
 
 def _auth_header(token: str) -> dict:
@@ -209,6 +210,52 @@ def test_chat_privacy_between_customers(client):
     # Bob tenta abrir conversa da Alice -> 403
     forbidden = client.get(f"/api/chat/{conv['id']}", headers=_auth_header(c2))
     assert forbidden.status_code == 403
+
+
+def test_chat_image_upload_stores_public_url_on_message(client, monkeypatch):
+    token = client.post(
+        "/api/auth/register",
+        json={"name": "Cliente Imagem", "email": "imagem@teste.com", "password": "Senha123"},
+    ).json()["access_token"]
+    conv = client.post(
+        "/api/chat/start",
+        headers=_auth_header(token),
+        json={"message": "Preciso enviar uma foto."},
+    ).json()
+
+    class FakeStorage:
+        @property
+        def storage(self):
+            return self
+
+        def from_(self, bucket):
+            self.bucket = bucket
+            return self
+
+        def upload(self, path, content, options):
+            self.uploaded = (path, content, options)
+
+        def get_public_url(self, path):
+            self.public_url = f"https://storage.example/{self.bucket}/{path}"
+            return self.public_url
+
+    storage = FakeStorage()
+    monkeypatch.setattr(chat_router, "supabase", storage)
+    response = client.post(
+        f"/api/chat/{conv['id']}/messages/image",
+        headers=_auth_header(token),
+        data={"body": "Veja esta carta."},
+        files={"file": ("carta.png", b"png-content", "image/png")},
+    )
+
+    assert response.status_code == 201
+    result = response.json()
+    image_message = result["messages"][-1]
+    assert image_message["body"] == "Veja esta carta."
+    assert image_message["image_url"] == storage.public_url
+    assert storage.bucket == "chat-images"
+    assert storage.uploaded[1] == b"png-content"
+    assert storage.uploaded[2]["content-type"] == "image/png"
 
 
 def test_admin_sends_external_payment_link_in_order_chat(client):

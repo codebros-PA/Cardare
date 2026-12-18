@@ -324,6 +324,7 @@ CREATE TABLE IF NOT EXISTS messages (
 	sender_id INTEGER NOT NULL, 
 	sender_role VARCHAR(24) NOT NULL, 
 	body VARCHAR(2000) NOT NULL, 
+	image_url TEXT, 
 	created_at TIMESTAMP WITH TIME ZONE NOT NULL, 
 	PRIMARY KEY (id), 
 	FOREIGN KEY(conversation_id) REFERENCES conversations (id), 
