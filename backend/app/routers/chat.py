@@ -138,7 +138,7 @@ def start_conversation(
         )
     )
     db.commit()
-    db.refresh(conv)
+    db.refh(conv)
     return serialize_conversation(conv, include_messages=True)
 
 
@@ -202,7 +202,7 @@ def send_message(
         conv.unread_by_customer = 0
 
     db.commit()
-    db.refresh(conv)
+    db.refh(conv)
     return serialize_conversation(conv, include_messages=True)
 
 
@@ -214,11 +214,29 @@ def _upload_chat_image(path: str, image_bytes: bytes, content_type: str) -> str:
         )
 
     storage = supabase.storage.from_(CHAT_IMAGES_BUCKET)
-    storage.upload(
-        path,
-        image_bytes,
-        {"content-type": content_type, "upsert": "false"},
-    )
+    
+    # Tratamento de exceções no upload para o Supabase Storage para evitar erros 500 genéricos
+    try:
+        # A flag "upsert": "true" evita erros caso uma requisição com o mesmo UUID seja refeita
+        res = storage.upload(
+            path,
+            image_bytes,
+            file_options={"content-type": content_type, "upsert": "true"},
+        )
+    except Exception as e:
+        print(f"Erro no Supabase Storage: {str(e)}") # Log no console do Render
+        raise HTTPException(
+            status_code=status.HTTP_502_BAD_GATEWAY,
+            detail="Falha ao salvar a imagem no servidor remoto.",
+        )
+
+    # Se a resposta (res) estiver vazia ou contiver um erro detectável
+    if not res:
+         raise HTTPException(
+            status_code=status.HTTP_502_BAD_GATEWAY,
+            detail="O servidor remoto não respondeu ao envio da imagem.",
+        )
+        
     return storage.get_public_url(path)
 
 
@@ -272,7 +290,7 @@ async def send_image_message(
         conv.unread_by_customer = 0
 
     db.commit()
-    db.refresh(conv)
+    db.refh(conv)
     return serialize_conversation(conv, include_messages=True)
 
 
